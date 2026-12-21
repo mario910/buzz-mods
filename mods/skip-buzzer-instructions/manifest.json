@@ -1,8 +1,8 @@
 {
   "id": "buzz.front.buzzers",
   "name": "Skip Buzzer Instructions",
-  "version": "1.0.1",
-  "apiVersion": 3,
+  "version": "1.3.0",
+  "apiVersion": 4,
   "type": "frontend",
   "entry": "scripts/init.lua",
   "menu": [

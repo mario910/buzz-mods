@@ -6,7 +6,7 @@ Choose the consumer before preparing the files. A `.buzzmod` is a container. Its
 
 | Goal | Format | Activation |
 | --- | --- | --- |
-| A reusable scene, sprites or sound effects for your own round | API 3 `roundLibrary` | Load the library from the round and call its functions |
+| A reusable scene, sprites or sound effects for your own round | API 4 `roundLibrary` | Load the library from the round and call its functions |
 | A local replacement for a supported disc archive | API 2 `assets` | Enable and restart the desktop game |
 | Optional Quiz TV or classic round media tied to an EDAT | Studio-generated API 1 media mod | Install with the matching pack and language |
 | Extra Globetrotter travel music and speech | Dedicated `buzz.globetrotter.audio` package | Import locally with Studio and restart |

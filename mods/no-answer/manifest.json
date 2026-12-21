@@ -1,11 +1,10 @@
 {
-  "apiVersion": 3,
+  "apiVersion": 4,
   "id": "buzz.examples.no-answer",
   "name": "No answer = wrong answer",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "BuzzRecomp contributors, based on work by eftsev",
   "type": "gameplay",
-  "event": "eliminator.no_answers",
   "entry": "scripts/init.lua",
   "language": "all",
   "requires": [],

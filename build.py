@@ -27,8 +27,10 @@ def build(tag):
     for folder, filename in PACKAGES.items():
         src = Path("mods", folder)
         data = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
-        if data["id"] in ids or data["apiVersion"] != 3 or not (src / data["entry"]).is_file():
+        if data["id"] in ids or data["apiVersion"] != 4 or not (src / data["entry"]).is_file():
             raise ValueError(folder)
+        if {"event", "events", "hooks"} & data.keys():
+            raise ValueError(f"{folder}: declare events and hooks in Lua")
         ids.add(data["id"])
         keys = {"name", "description"}
         for group in ("state", "menu"):

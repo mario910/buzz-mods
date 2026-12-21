@@ -9,15 +9,9 @@
       "minVersion": "1.1.0"
     }
   ],
-  "apiVersion": 3,
-  "version": "1.2.0",
+  "apiVersion": 4,
+  "version": "1.3.0",
   "priority": 100,
-  "hooks": [
-    {
-      "kind": "modifyReturn",
-      "target": "BuzzPie.points"
-    }
-  ],
   "language": "all",
   "author": "BuzzRecomp contributors",
   "translations": {

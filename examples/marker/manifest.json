@@ -1,5 +1,5 @@
 {
-  "apiVersion": 3,
+  "apiVersion": 4,
   "id": "example.marker",
   "name": "Marker resources",
   "description": "A reusable sprite and cue for a round script.",

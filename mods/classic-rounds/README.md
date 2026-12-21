@@ -2,14 +2,14 @@
 
 [Install a release](https://github.com/mario910/buzz-mods/releases/latest/download/ClassicRounds.buzzmod) · [Build a mod](../../docs/authoring.md) · [Create resources](../../docs/resource-packs.md) · [Po polsku](../../docs/pl.md)
 
-This directory is the source of one API 3 `roundLibrary`, `buzz.classic-expansion`. The numbers below describe mod 1.2.2. From the repository root run `python modkit.py inspect-classic` to print the actual atlas offsets, cue numbers, scene counts and audio durations in your checkout.
+This directory is the source of one API 4 `roundLibrary`, `buzz.classic-expansion`. The numbers below describe mod 1.3.0. From the repository root run `python modkit.py inspect-classic` to print the actual atlas offsets, cue numbers, scene counts and audio durations in your checkout.
 
 ## What loads what
 
 | File | Consumer and role |
 | --- | --- |
 | [manifest.json](manifest.json) | Question Studio validates the package and writes an installed index called `info`. Lists of discs and reactions assign numeric slots. |
-| [rounds.lua](rounds.lua) | The pack's launcher loads this entry into its Lua environment. It contains the round logic, presentation and cleanup. |
+| [rounds.lua](rounds.lua) | The pack's launcher loads this entry into its Lua environment. It lists the [Lua files](scripts) in execution order. See [how includes work](../../docs/api4.md#how-includes-work). |
 | [scene.txt](scene.txt) | The scene reader builds the Globetrotter globe, routes, country lookups and flag sprites. |
 | [effects.bin](effects.bin) | The audio mixer plays named PCM cues from this BGT1 bank. |
 | [discs.bc1](discs.bc1) | Nine raw texture faces for the game's animated disc. |
@@ -27,7 +27,7 @@ Both builders exclude this README from the archive. There are no playable quiz q
 4. A pack guard tests availability with `IncludeScript('@buzz-port/mod','buzz.classic-expansion')`. A launcher calls `IncludeScript('@buzz-port/rounds','buzz.classic-expansion')` and uses the functions it defines. Search the Lua entry for `startScript`, `RunIteration` and `restoreStage`. The library include runs for each call and has no success return value.
 5. The game freezes mod activation at startup. Restart between installations. For script traces set `BUZZ_TRACE_ROUNDS=1`. For speech selection set `BUZZ_ROUND_TRACE=1`. These are different switches.
 
-| Editing goal | Find in rounds.lua | Also check |
+| Editing goal | Find under [scripts/](scripts) | Also check |
 | --- | --- | --- |
 | Intro, theme or title | `playBumper` | Disc slot and localized title from the pack |
 | Picture answers and stealing | `pictureQuiz`, `stealPoints` | Answer sheet and player count |
