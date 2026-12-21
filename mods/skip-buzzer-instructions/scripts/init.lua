@@ -1,13 +1,5 @@
--- Only skip presentation. A disconnected device always uses the stock flow.
-local installed
-local function connected()
-    return type(AreAnyBuzzersConnected)=='function' and AreAnyBuzzersConnected()
-end
-local function receivers()
-    if not connected() then return 0 end
-    if type(TwoSetsOfDevicesArePluggedIn)=='function' and TwoSetsOfDevicesArePluggedIn() then return 2 end
-    return 1
-end
+Buzz.include("scripts/receivers.lua")
+
 Buzz.on('frontend.buzzers',function(seq)
     local begin, finish, warning = seq.Begin, seq.End, seq.DoEightPlayerWarningScreen
     if type(begin)~='function' or type(finish)~='function' or begin==installed then return end

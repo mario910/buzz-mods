@@ -15,4 +15,4 @@ The `round.support` handler installs wrappers each time the game loads the relev
 
 Scoring and timeout rules are independent. See [Pie Fight Scoring](../pie-scoring) and [No Answer](../no-answer).
 
-Based on [eftsev's 8-Player Rounds 0.17](https://github.com/eftsev/BuzzQWMods/tree/d68aeff/8-Player%20Rounds), adapted by BuzzRecomp contributors for API 3. Retain the included copyright and license when redistributing.
+Based on [eftsev's 8-Player Rounds 0.17](https://github.com/eftsev/BuzzQWMods/tree/d68aeff/8-Player%20Rounds), adapted by BuzzRecomp contributors for API 4. Retain the included copyright and license when redistributing.

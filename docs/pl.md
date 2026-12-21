@@ -63,3 +63,19 @@ Polecenie `python modkit.py inspect-classic` wypisze kolejność ikon, położen
 Aby zbudować wszystkie siedem oficjalnych modów, uruchom `python build.py`. Wyniki, katalog i sumy kontrolne znajdziesz w `dist/`. Samo budowanie nie publikuje wydania.
 
 Kod źródłowy jest na [licencji MIT](../LICENSE). Bank głosu prowadzącego podlega osobnej licencji **CC BY-NC 4.0**. Przed udostępnieniem zasobów sprawdź [warunki i autorów](../mods/classic-rounds/NOTICE.txt). Pliki wyciągnięte z własnej gry zachowaj lokalnie.
+
+## API 4 i podział skryptów
+
+Wszystkie siedem modów z tej gałęzi wymaga gry i Studio z API 4. Instalator nadal obsługuje API 1–3. Przy migracji ustaw `"apiVersion": 4`, zachowaj `entry` i usuń `event`, `events` oraz `hooks` z manifestu. W pliku wejściowym możesz połączyć kilka plików.
+
+```lua
+Buzz.include("scripts/players.lua")
+Buzz.include("scripts/pie.lua")
+Buzz.on("round.support", function(ctx)
+    Buzz.log(ctx.round)
+end)
+```
+
+W pliku `scripts/pie.lua` zarejestruj np. `Buzz.hook.modifyArgs("Model.SetPosition", przesun)` po zdefiniowaniu funkcji `przesun`. Używaj dosłownych nazw i bezwarunkowych wywołań. Studio wstawia kod w miejscu `Buzz.include`, więc pliki widzą wcześniej zdefiniowane zmienne lokalne. Ścieżki liczą się od katalogu głównego moda. Każdy plik dołącz tylko raz. Po zmianach zainstaluj mod ponownie i uruchom grę od nowa.
+
+Studio odczytuje rejestracje bez wykonywania kodu. Dwa mody API 4 obsługujące ten sam wyłączny event rozgrywki blokują się wzajemnie. W konflikcie ze starszą wersją API pierwszeństwo ma starszy dostawca. Kilka modów może reagować na to samo zdarzenie menu. [Pełny przykład i reguły konfliktów](api4.md).

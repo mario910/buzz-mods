@@ -4,9 +4,11 @@ Official mods and author tools for [Buzz! Quiz World Recomp](https://github.com/
 
 **[Download mods](https://github.com/mario910/buzz-mods/releases/latest)** · [Instrukcja po polsku](docs/pl.md) · [Write a mod](docs/authoring.md) · [Make a resource pack](docs/resource-packs.md) · [Inside Classic Rounds](mods/classic-rounds/README.md)
 
+**Source compatibility.** All seven packages built from this checkout require [API 4](docs/api4.md). Older game builds need the matching earlier release. The API 4 installer also accepts API 1–3 packages.
+
 ## Install and play
 
-1. Use a game build and Question Studio with API 3 round libraries and frontend callbacks. Open **Mods** in the game, BuzzSetup or Question Studio. Check that they point at the same runtime.
+1. Use a game build and Question Studio with API 4 round libraries and frontend callbacks. Open **Mods** in the game, BuzzSetup or Question Studio. Check that they point at the same runtime.
 2. Use the official catalog or download an individual `.buzzmod` below and install it as a file. Leave the archive intact. The GitHub source ZIP contains the whole project and cannot be installed as one mod.
 3. Review the source and dependencies. Lua mods execute scripts, so install only trusted packages. Enable the package, set its options and restart the game.
 4. For Classic Rounds, play a question pack built for those rounds. To add them to your own project, select the appropriate round types in Studio and rebuild the pack. The library provides logic and media. The question pack supplies questions and the game plan.
@@ -55,10 +57,10 @@ The example builders protect existing output files. Move an old build aside or u
 
 ## Build and publish the catalog
 
-Run `python build.py v1.1.0` for a local preview using that release tag. Omit the argument for a local `v0.0.0` build. This command writes to `dist/` and never publishes. Use [modkit.py](modkit.py) instead for individual mods outside the official catalog.
+Run `python build.py v1.3.0` for a local preview using that release tag. Omit the argument for a local `v0.0.0` build. This command writes to `dist/` and never publishes. Use [modkit.py](modkit.py) instead for individual mods outside the official catalog.
 
 1. For a new official package, add its source under `mods/` and map its folder to a unique filename in `PACKAGES` in [build.py](build.py). Use letters, digits, hyphens or underscores followed by `.buzzmod`. Keep downloads within the client's 256 MiB limit.
-2. Increase the manifest version of each changed package. Check API 3 entry paths, unique IDs and [all translation keys](docs/authoring.md#localize-the-menu). Keep the bundled Classic Rounds in the game repository in sync when changing it.
+2. Increase the manifest version of each changed package. Check API 4 entry paths, unique IDs and [all translation keys](docs/authoring.md#localize-the-menu). Keep the bundled Classic Rounds in the game repository in sync when changing it.
 3. Build from a clean checkout with the intended tag. Every regular source file except the package's root `README.md` goes into an uncompressed ZIP with sorted paths and fixed timestamps. Keep raw production files outside package folders. Test installation, upgrades and gameplay before tagging.
 4. Review `dist/catalog.json` (schema 1, release tag and mod records) and `dist/SHA256SUMS.txt` (archives and catalog). The [latest catalog](https://github.com/mario910/buzz-mods/releases/latest/download/catalog.json) supplies filenames for versioned release downloads. Verify size, SHA-256, mod ID and version before installation.
 5. The [GitHub Actions workflow](.github/workflows/release.yml) checks builds on pull requests and main. Maintainers publish all seven packages together by pushing a new `vMAJOR.MINOR.PATCH` tag on a reviewed commit. A documentation commit on main leaves the latest release unchanged.

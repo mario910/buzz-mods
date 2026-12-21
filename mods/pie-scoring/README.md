@@ -1,6 +1,6 @@
 # Pie Fight Scoring
 
-[Setup](../../docs/gameplay.md) · [Manifest](manifest.json) · [Award table](scripts/init.lua) · [MIT license](LICENSE)
+[Setup](../../docs/gameplay.md) · [Manifest](manifest.json) · [Award table](scripts/awards.lua) · [MIT license](LICENSE)
 
 Install `PieFightScoring.buzzmod` to use placement awards in multiplayer Pie Fight. For 5–8 players also install [Extended Rounds](../eight-player-rounds) and use a runtime with the SPU buffer fix.
 

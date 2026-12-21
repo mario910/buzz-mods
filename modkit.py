@@ -22,6 +22,8 @@ def pack(src, out):
             "choose a new .buzzmod file outside the source tree")
     manifest = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
     require(all(manifest.get(k) for k in ("id", "name", "apiVersion", "version")), "missing manifest fields")
+    if manifest["apiVersion"] == 4:
+        require(not {"event", "events", "hooks"} & manifest.keys(), "declare events and hooks in Lua")
     paths, seen = [], set()
     for path in sorted(src.rglob("*")):
         name = path.relative_to(src).as_posix()

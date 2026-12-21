@@ -2,7 +2,9 @@
 
 [Home](../README.md) · [Resource packs](resource-packs.md) · [Classic Rounds internals](../mods/classic-rounds/README.md) · [Po polsku](pl.md)
 
-Use Python 3.10+ and a recent matching pair of Recomp and Question Studio with API 3 support. Run commands from this repository's root. The Python tools use only the standard library. Replace `BuzzQuestionStudio` with the path to your executable if necessary.
+See [Lua registration and multi-file scripts](api4.md) for a complete gameplay example and migration instructions.
+
+Use Python 3.10+ and a recent matching pair of Recomp and Question Studio with API 4 support. Run commands from this repository's root. The Python tools use only the standard library. Replace `BuzzQuestionStudio` with the path to your executable if necessary.
 
 ## Start with one switch
 
@@ -10,7 +12,7 @@ Copy [examples/hello](../examples/hello) into `local/my-hello` if you want to ed
 
 ```json
 {
-  "apiVersion": 3,
+  "apiVersion": 4,
   "id": "example.hello",
   "name": "Hello Buzz",
   "version": "1.0.0",
@@ -56,18 +58,18 @@ Preferences can survive uninstall. Use a fresh sandbox for default-value tests. 
 | --- | --- | --- |
 | Menu options or a round using existing question records | [API 1 menu extension](https://github.com/mario910/buzz-quizworld-recomp/blob/20467849cd7ef324669347cbd51a017cf4929207/docs/mods.md#create-a-menu-extension-api-1) | Optional `menu.lua` and pack build |
 | Replace a local game asset | [API 2 overlays](resource-packs.md#2-local-archive-overlays) | Desktop archive lookup |
-| React to gameplay | [Gameplay API 3](https://github.com/mario910/buzz-quizworld-recomp/blob/20467849cd7ef324669347cbd51a017cf4929207/docs/mods.md#gameplay-api-3) | Gameplay callbacks |
+| React to gameplay | [Gameplay API 4](api4.md) | Gameplay callbacks |
 | Modify an existing script at a known literal | [Source patches](https://github.com/mario910/buzz-quizworld-recomp/blob/20467849cd7ef324669347cbd51a017cf4929207/docs/mods.md#literal-source-patches) | Check the target script on each game edition |
-| Change startup, language selection or menus | API 3 `frontend` | Frontend events below |
-| Share Lua, sprites or sound across rounds | API 3 `roundLibrary`, [working example](resource-packs.md#1-a-resource-library-you-can-build-now) | A caller loads the installed library |
+| Change startup, language selection or menus | API 4 `frontend` | Frontend events below |
+| Share Lua, sprites or sound across rounds | API 4 `roundLibrary`, [working example](resource-packs.md#1-a-resource-library-you-can-build-now) | A caller loads the installed library |
 
 ## Manifest checklist
 
 - Use UTF-8 JSON. Give your mod a stable ID such as `myteam.fastquiz`. Start with a lowercase ASCII letter, use lowercase letters, digits, underscores, hyphens and single dots between components. Limit it to 60 characters. Avoid the reserved ID `packs`. Changing IDs breaks dependencies and settings.
 - Give `version` three numeric components. Increase it when shipping changes. The catalog release tag versions the whole collection separately.
 - Use `language` equal to `all` for frontend packages. For language-specific content the installer prefers an exact match over `all`. Menu translations do not change the question language.
-- Keep an API 3 frontend `entry` under `scripts/`, at most 256 KiB. Match filename case exactly. Use Lua 5.1 syntax.
-- Use `requires` for mandatory dependencies. A list of IDs works for simple dependencies. API 3 also supports a minimum version. `loadAfter` only orders packages already present. Among ready packages lower `priority` values load first (−10000 to 10000). Avoid cycles and check the manager for disabled dependencies and conflicts.
+- Keep an API 4 frontend `entry` under `scripts/`, at most 256 KiB. Match filename case exactly. Use Lua 5.1 syntax.
+- Use `requires` for mandatory dependencies. A list of IDs works for simple dependencies. API 4 also supports a minimum version. `loadAfter` only orders packages already present. Among ready packages lower `priority` values load first (−10000 to 10000). Avoid cycles and check the manager for disabled dependencies and conflicts.
 
 Example fields to merge into the **consumer's** manifest if it needs the marker library and should follow the language mod when installed.
 

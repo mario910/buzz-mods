@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Polski](pl.md) · [Author guide](authoring.md)
 
-These packages use the desktop Recomp gameplay API 3. They work independently of Classic Rounds. A custom round plan goes into the question pack. The Lua scripts run on each PC that plays it. A native PS3 or RPCS3 pack export cannot carry these desktop hooks.
+These packages use the desktop Recomp gameplay API 4. They work independently of Classic Rounds. A custom round plan goes into the question pack. The Lua scripts run on each PC that plays it. A native PS3 or RPCS3 pack export cannot carry these desktop hooks.
 
 | Package | Install when you want to… | Dependency |
 | --- | --- | --- |
@@ -21,6 +21,6 @@ These packages use the desktop Recomp gameplay API 3. They work independently of
 
 ## Credits and compatibility
 
-[eftsev](https://github.com/eftsev) created [BuzzQWMods](https://github.com/eftsev/BuzzQWMods). The first-party API 3 adaptations preserve the MIT notice inside each of the three derived archives. Double Pie Fight Points is a separate example by BuzzRecomp contributors. The source versions and package release numbers are independent.
+[eftsev](https://github.com/eftsev) created [BuzzQWMods](https://github.com/eftsev/BuzzQWMods). The first-party API 4 adaptations preserve the MIT notice inside each of the three derived archives. Double Pie Fight Points is a separate example by BuzzRecomp contributors. The source versions and package release numbers are independent.
 
 Do not install an executable patch made for another runtime. The 8P Pie Fight fix belongs in Recomp. On builds without the larger buffers, choose a different extended round or keep Pie Fight to four players.
