@@ -1,0 +1,163 @@
+{
+  "id": "buzz.front.language",
+  "name": "Remember Language",
+  "version": "1.0.1",
+  "apiVersion": 3,
+  "type": "frontend",
+  "entry": "scripts/init.lua",
+  "menu": [
+    {
+      "id": "ask",
+      "label": "Always ask on startup",
+      "default": false
+    }
+  ],
+  "state": [
+    {
+      "id": "locale",
+      "label": "Game language"
+    }
+  ],
+  "translations": {
+    "en": {
+      "name": "Remember Language",
+      "description": "Use the last selected game language on startup.",
+      "ask": "Always ask on startup",
+      "locale": "Game language"
+    },
+    "pl": {
+      "name": "Zapamiętaj język",
+      "description": "Przy uruchomieniu użyj ostatnio wybranego języka gry.",
+      "ask": "Zawsze pytaj przy uruchomieniu",
+      "locale": "Język gry"
+    },
+    "de": {
+      "name": "Sprache merken",
+      "description": "Beim Start die zuletzt gewählte Spielsprache verwenden.",
+      "ask": "Bei jedem Start fragen",
+      "locale": "Spielsprache"
+    },
+    "fr": {
+      "name": "Mémoriser la langue",
+      "description": "Reprendre la dernière langue choisie au démarrage.",
+      "ask": "Toujours demander au démarrage",
+      "locale": "Langue du jeu"
+    },
+    "it": {
+      "name": "Ricorda la lingua",
+      "description": "All’avvio usa l’ultima lingua di gioco selezionata.",
+      "ask": "Chiedi sempre all’avvio",
+      "locale": "Lingua di gioco"
+    },
+    "es": {
+      "name": "Recordar idioma",
+      "description": "Usa el último idioma elegido al iniciar el juego.",
+      "ask": "Preguntar siempre al iniciar",
+      "locale": "Idioma del juego"
+    },
+    "nl": {
+      "name": "Taal onthouden",
+      "description": "Gebruik bij het opstarten de laatst gekozen speltaal.",
+      "ask": "Altijd vragen bij het opstarten",
+      "locale": "Speltaal"
+    },
+    "pt": {
+      "name": "Memorizar idioma",
+      "description": "Ao iniciar, utiliza o último idioma escolhido para o jogo.",
+      "ask": "Perguntar sempre ao iniciar",
+      "locale": "Idioma do jogo"
+    },
+    "pt-BR": {
+      "name": "Lembrar idioma",
+      "description": "Ao iniciar, use o último idioma selecionado no jogo.",
+      "ask": "Sempre perguntar ao iniciar",
+      "locale": "Idioma do jogo"
+    },
+    "sv": {
+      "name": "Kom ihåg språk",
+      "description": "Använd senast valda spelspråk vid start.",
+      "ask": "Fråga alltid vid start",
+      "locale": "Spelspråk"
+    },
+    "da": {
+      "name": "Husk sprog",
+      "description": "Brug det senest valgte spilsprog ved start.",
+      "ask": "Spørg altid ved start",
+      "locale": "Spilsprog"
+    },
+    "no": {
+      "name": "Husk språk",
+      "description": "Bruk det sist valgte spillspråket ved oppstart.",
+      "ask": "Spør alltid ved oppstart",
+      "locale": "Spillspråk"
+    },
+    "fi": {
+      "name": "Muista kieli",
+      "description": "Käytä viimeksi valittua pelin kieltä käynnistettäessä.",
+      "ask": "Kysy aina käynnistettäessä",
+      "locale": "Pelin kieli"
+    },
+    "ru": {
+      "name": "Запомнить язык",
+      "description": "При запуске использовать последний выбранный язык игры.",
+      "ask": "Всегда спрашивать при запуске",
+      "locale": "Язык игры"
+    },
+    "cs": {
+      "name": "Zapamatovat jazyk",
+      "description": "Při spuštění použít naposledy zvolený jazyk hry.",
+      "ask": "Vždy se zeptat při spuštění",
+      "locale": "Jazyk hry"
+    },
+    "el": {
+      "name": "Απομνημόνευση γλώσσας",
+      "description": "Στην εκκίνηση χρησιμοποιείται η τελευταία επιλεγμένη γλώσσα του παιχνιδιού.",
+      "ask": "Πάντα ερώτηση κατά την εκκίνηση",
+      "locale": "Γλώσσα παιχνιδιού"
+    },
+    "hr": {
+      "name": "Zapamti jezik",
+      "description": "Pri pokretanju koristi posljednji odabrani jezik igre.",
+      "ask": "Uvijek pitaj pri pokretanju",
+      "locale": "Jezik igre"
+    },
+    "hu": {
+      "name": "Nyelv megjegyzése",
+      "description": "Indításkor a legutóbb kiválasztott játéknyelv használata.",
+      "ask": "Mindig kérdezzen rá indításkor",
+      "locale": "Játék nyelve"
+    },
+    "tr": {
+      "name": "Dili hatırla",
+      "description": "Başlangıçta son seçilen oyun dilini kullan.",
+      "ask": "Başlangıçta her zaman sor",
+      "locale": "Oyun dili"
+    },
+    "uk": {
+      "name": "Запам’ятати мову",
+      "description": "Під час запуску використовувати останню вибрану мову гри.",
+      "ask": "Завжди запитувати під час запуску",
+      "locale": "Мова гри"
+    },
+    "ja": {
+      "name": "言語を記憶",
+      "description": "起動時に前回選んだゲーム言語を使用します。",
+      "ask": "起動時に毎回確認する",
+      "locale": "ゲーム言語"
+    },
+    "ko": {
+      "name": "언어 기억",
+      "description": "시작할 때 마지막으로 선택한 게임 언어를 사용합니다.",
+      "ask": "시작할 때마다 묻기",
+      "locale": "게임 언어"
+    },
+    "zh": {
+      "name": "记住语言",
+      "description": "启动时使用上次选择的游戏语言。",
+      "ask": "每次启动时询问",
+      "locale": "游戏语言"
+    }
+  },
+  "description": "Use the last selected game language on startup.",
+  "language": "all"
+}

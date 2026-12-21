@@ -1,0 +1,198 @@
+{
+  "id": "buzz.front.buzzers",
+  "name": "Skip Buzzer Instructions",
+  "version": "1.0.1",
+  "apiVersion": 3,
+  "type": "frontend",
+  "entry": "scripts/init.lua",
+  "menu": [
+    {
+      "id": "basic",
+      "label": "Skip connection instructions",
+      "default": true
+    },
+    {
+      "id": "warning",
+      "label": "Skip two-set warning",
+      "default": true
+    },
+    {
+      "id": "first",
+      "label": "Show instructions on first use",
+      "default": false
+    }
+  ],
+  "state": [
+    {
+      "id": "one"
+    },
+    {
+      "id": "two"
+    }
+  ],
+  "translations": {
+    "en": {
+      "name": "Skip Buzzer Instructions",
+      "description": "Skip the buzzer setup screens before a game.",
+      "basic": "Skip connection instructions",
+      "warning": "Skip two-set warning",
+      "first": "Show instructions on first use"
+    },
+    "pl": {
+      "name": "Pomiń instrukcje buzzerów",
+      "description": "Pomiń ekrany konfiguracji buzzerów przed grą.",
+      "basic": "Pomiń instrukcję podłączania",
+      "warning": "Pomiń ostrzeżenie o dwóch zestawach",
+      "first": "Pokaż instrukcje przy pierwszym użyciu"
+    },
+    "de": {
+      "name": "Buzzer-Anleitung überspringen",
+      "description": "Die Buzzer-Einrichtung vor dem Spiel überspringen.",
+      "basic": "Anschlusshinweise überspringen",
+      "warning": "Warnung bei zwei Sets überspringen",
+      "first": "Anleitung beim ersten Mal anzeigen"
+    },
+    "fr": {
+      "name": "Ignorer le guide des buzzers",
+      "description": "Passer les écrans de configuration des buzzers avant la partie.",
+      "basic": "Ignorer les instructions de branchement",
+      "warning": "Ignorer l’avertissement pour deux jeux de buzzers",
+      "first": "Afficher le guide à la première utilisation"
+    },
+    "it": {
+      "name": "Salta le istruzioni dei buzzer",
+      "description": "Salta la configurazione dei buzzer prima della partita.",
+      "basic": "Salta le istruzioni di collegamento",
+      "warning": "Salta l’avviso per due set",
+      "first": "Mostra le istruzioni al primo utilizzo"
+    },
+    "es": {
+      "name": "Omitir instrucciones de los pulsadores",
+      "description": "Omite la configuración de los pulsadores antes de jugar.",
+      "basic": "Omitir instrucciones de conexión",
+      "warning": "Omitir aviso de dos juegos de pulsadores",
+      "first": "Mostrar instrucciones la primera vez"
+    },
+    "nl": {
+      "name": "Buzzeruitleg overslaan",
+      "description": "Sla de instellingen voor de buzzers voor het spel over.",
+      "basic": "Aansluitinstructies overslaan",
+      "warning": "Waarschuwing voor twee sets overslaan",
+      "first": "Uitleg tonen bij het eerste gebruik"
+    },
+    "pt": {
+      "name": "Ignorar instruções dos buzzers",
+      "description": "Ignora os ecrãs de configuração dos buzzers antes de jogar.",
+      "basic": "Ignorar instruções de ligação",
+      "warning": "Ignorar aviso de dois conjuntos",
+      "first": "Mostrar instruções na primeira utilização"
+    },
+    "pt-BR": {
+      "name": "Pular instruções dos buzzers",
+      "description": "Pule as telas de configuração dos buzzers antes de jogar.",
+      "basic": "Pular instruções de conexão",
+      "warning": "Pular aviso de dois conjuntos",
+      "first": "Mostrar instruções no primeiro uso"
+    },
+    "sv": {
+      "name": "Hoppa över buzzerinstruktioner",
+      "description": "Hoppa över inställningarna för buzzrarna före spelet.",
+      "basic": "Hoppa över anslutningsanvisningar",
+      "warning": "Hoppa över varningen för två uppsättningar",
+      "first": "Visa instruktioner första gången"
+    },
+    "da": {
+      "name": "Spring buzzervejledningen over",
+      "description": "Spring opsætningen af buzzere over før spillet.",
+      "basic": "Spring tilslutningsvejledningen over",
+      "warning": "Spring advarslen om to sæt over",
+      "first": "Vis vejledning første gang"
+    },
+    "no": {
+      "name": "Hopp over buzzerveiledningen",
+      "description": "Hopp over oppsettet av buzzere før spillet.",
+      "basic": "Hopp over tilkoblingsveiledningen",
+      "warning": "Hopp over advarselen om to sett",
+      "first": "Vis veiledning ved første bruk"
+    },
+    "fi": {
+      "name": "Ohita summeriohjeet",
+      "description": "Ohita summerien asetukset ennen peliä.",
+      "basic": "Ohita kytkentäohjeet",
+      "warning": "Ohita kahden sarjan varoitus",
+      "first": "Näytä ohjeet ensimmäisellä käyttökerralla"
+    },
+    "ru": {
+      "name": "Пропуск инструкций для кнопок",
+      "description": "Пропускать настройку кнопок перед игрой.",
+      "basic": "Пропускать инструкции по подключению",
+      "warning": "Пропускать предупреждение о двух комплектах",
+      "first": "Показывать инструкции при первом использовании"
+    },
+    "cs": {
+      "name": "Přeskočit pokyny k bzučákům",
+      "description": "Před hrou přeskočit nastavení bzučáků.",
+      "basic": "Přeskočit pokyny k připojení",
+      "warning": "Přeskočit upozornění na dvě sady",
+      "first": "Zobrazit pokyny při prvním použití"
+    },
+    "el": {
+      "name": "Παράλειψη οδηγιών βομβητών",
+      "description": "Παράλειψη της ρύθμισης βομβητών πριν από το παιχνίδι.",
+      "basic": "Παράλειψη οδηγιών σύνδεσης",
+      "warning": "Παράλειψη προειδοποίησης για δύο σετ",
+      "first": "Εμφάνιση οδηγιών στην πρώτη χρήση"
+    },
+    "hr": {
+      "name": "Preskoči upute za zujalice",
+      "description": "Preskoči postavljanje zujalica prije igre.",
+      "basic": "Preskoči upute za spajanje",
+      "warning": "Preskoči upozorenje za dva kompleta",
+      "first": "Prikaži upute pri prvoj upotrebi"
+    },
+    "hu": {
+      "name": "A gombok útmutatójának kihagyása",
+      "description": "A játék előtt kihagyja a válaszgombok beállítását.",
+      "basic": "Csatlakoztatási útmutató kihagyása",
+      "warning": "Két készlet figyelmeztetésének kihagyása",
+      "first": "Útmutató megjelenítése első használatkor"
+    },
+    "tr": {
+      "name": "Düğme talimatlarını atla",
+      "description": "Oyun öncesi düğme kurulum ekranlarını atla.",
+      "basic": "Bağlantı talimatlarını atla",
+      "warning": "İki set uyarısını atla",
+      "first": "İlk kullanımda talimatları göster"
+    },
+    "uk": {
+      "name": "Пропуск інструкцій для кнопок",
+      "description": "Пропускати налаштування кнопок перед грою.",
+      "basic": "Пропускати інструкції з підключення",
+      "warning": "Пропускати попередження про два комплекти",
+      "first": "Показувати інструкції під час першого використання"
+    },
+    "ja": {
+      "name": "ブザーの説明をスキップ",
+      "description": "ゲーム開始前のブザー設定画面を省略します。",
+      "basic": "接続方法の説明をスキップ",
+      "warning": "2セット使用時の警告をスキップ",
+      "first": "初回のみ説明を表示"
+    },
+    "ko": {
+      "name": "버저 안내 건너뛰기",
+      "description": "게임 전 버저 설정 화면을 건너뜁니다.",
+      "basic": "연결 안내 건너뛰기",
+      "warning": "두 세트 사용 경고 건너뛰기",
+      "first": "처음 사용할 때 안내 표시"
+    },
+    "zh": {
+      "name": "跳过抢答器说明",
+      "description": "跳过游戏前的抢答器设置画面。",
+      "basic": "跳过连接说明",
+      "warning": "跳过两套抢答器的警告",
+      "first": "首次使用时显示说明"
+    }
+  },
+  "description": "Skip the buzzer setup screens before a game.",
+  "language": "all"
+}

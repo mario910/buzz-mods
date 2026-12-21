@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.adpcm binary
+*.bin binary
+*.bc1 binary
