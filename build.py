@@ -8,6 +8,10 @@ import zipfile
 
 LOCALES = set("en pl de fr it es nl pt pt-BR sv da no fi ru cs el hr hu tr uk ja ko zh".split())
 PACKAGES = {
+    "eight-player-rounds": "ExtendedRounds.buzzmod",
+    "no-answer": "NoAnswer.buzzmod",
+    "pie-scoring": "PieFightScoring.buzzmod",
+    "double-points": "DoublePiePoints.buzzmod",
     "classic-rounds": "ClassicRounds.buzzmod",
     "remember-language": "RememberLanguage.buzzmod",
     "skip-buzzer-instructions": "SkipBuzzerInstructions.buzzmod",

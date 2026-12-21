@@ -1,0 +1,118 @@
+{
+  "id": "buzz.examples.double-points",
+  "name": "Double Pie Fight points",
+  "type": "gameplay",
+  "entry": "scripts/init.lua",
+  "requires": [
+    {
+      "id": "buzz.examples.pie-scoring",
+      "minVersion": "1.1.0"
+    }
+  ],
+  "apiVersion": 3,
+  "version": "1.2.0",
+  "priority": 100,
+  "hooks": [
+    {
+      "kind": "modifyReturn",
+      "target": "BuzzPie.points"
+    }
+  ],
+  "language": "all",
+  "author": "BuzzRecomp contributors",
+  "translations": {
+    "en": {
+      "name": "Double Pie Fight points",
+      "description": "Double the award for this round. Requires Pie Fight scoring."
+    },
+    "pl": {
+      "name": "Podwójne punkty za torty",
+      "description": "Podwaja punkty za tę rundę. Wymaga moda „Punktacja w bitwie na torty”."
+    },
+    "de": {
+      "name": "Doppelte Punkte für die Tortenschlacht",
+      "description": "Verdoppelt die Rundenpunkte. Erfordert „Punkte für die Tortenschlacht“."
+    },
+    "fr": {
+      "name": "Points doublés pour les tartes",
+      "description": "Double les points de la manche. Nécessite « Points de la bataille de tartes »."
+    },
+    "it": {
+      "name": "Punti doppi per le torte",
+      "description": "Raddoppia i punti del round. Richiede “Punti per la battaglia di torte”."
+    },
+    "es": {
+      "name": "Puntos dobles por las tartas",
+      "description": "Duplica los puntos de la ronda. Requiere «Puntos de la batalla de tartas»."
+    },
+    "nl": {
+      "name": "Dubbele punten voor taarten",
+      "description": "Verdubbelt de rondepunten. Vereist ‘Punten voor het taartgevecht’."
+    },
+    "pt": {
+      "name": "Pontos a dobrar nas tartes",
+      "description": "Duplica os pontos da ronda. Requer «Pontos da batalha de tartes»."
+    },
+    "pt-BR": {
+      "name": "Pontos em dobro nas tortas",
+      "description": "Dobra os pontos da rodada. Requer “Pontuação da guerra de tortas”."
+    },
+    "sv": {
+      "name": "Dubbla poäng i tårtkrig",
+      "description": "Fördubblar rundans poäng. Kräver ”Poäng i tårtkrig”."
+    },
+    "da": {
+      "name": "Dobbelte point i lagkagekamp",
+      "description": "Fordobler rundens point. Kræver ”Point i lagkagekamp”."
+    },
+    "no": {
+      "name": "Doble poeng i kakekrig",
+      "description": "Dobler poengene i runden. Krever «Poeng i kakekrig»."
+    },
+    "fi": {
+      "name": "Tuplapisteet kakkusodassa",
+      "description": "Tuplaa kierroksen pisteet. Vaatii modin ”Kakkusodan pisteytys”."
+    },
+    "ru": {
+      "name": "Двойные очки за битву тортами",
+      "description": "Удваивает очки за раунд. Требуется мод «Очки за битву тортами»."
+    },
+    "cs": {
+      "name": "Dvojnásobné body za dorty",
+      "description": "Zdvojnásobí body za kolo. Vyžaduje mod „Body za dortovou bitvu“."
+    },
+    "el": {
+      "name": "Διπλοί βαθμοί στον τουρτοπόλεμο",
+      "description": "Διπλασιάζει τους βαθμούς του γύρου. Απαιτεί τη «Βαθμολογία τουρτοπόλεμου»."
+    },
+    "hr": {
+      "name": "Dvostruki bodovi za torte",
+      "description": "Udvostručuje bodove za rundu. Potreban je mod „Bodovi za borbu tortama“."
+    },
+    "hu": {
+      "name": "Dupla pont a tortacsatában",
+      "description": "Megduplázza a kör pontjait. Szükséges hozzá „A tortacsata pontozása” mod."
+    },
+    "tr": {
+      "name": "Pasta savaşında iki kat puan",
+      "description": "Tur puanını ikiye katlar. “Pasta savaşı puanları” modunu gerektirir."
+    },
+    "uk": {
+      "name": "Подвійні бали за битву тортами",
+      "description": "Подвоює бали за раунд. Потрібен мод «Бали за битву тортами»."
+    },
+    "ja": {
+      "name": "パイ投げの得点を2倍に",
+      "description": "このラウンドの得点を2倍にします。「パイ投げの順位点」が必要です。"
+    },
+    "ko": {
+      "name": "파이 던지기 점수 두 배",
+      "description": "이번 라운드의 점수를 두 배로 늘립니다. ‘파이 던지기 순위 점수’가 필요합니다."
+    },
+    "zh": {
+      "name": "投掷派大战双倍得分",
+      "description": "本回合得分翻倍。需要安装“投掷派大战排名计分”。"
+    }
+  },
+  "description": "Double the award for this round. Requires Pie Fight scoring."
+}

@@ -1,0 +1,107 @@
+{
+  "apiVersion": 3,
+  "id": "buzz.examples.pie-scoring",
+  "name": "Pie Fight scoring",
+  "version": "1.2.0",
+  "author": "BuzzRecomp contributors, based on work by eftsev",
+  "type": "gameplay",
+  "event": "pie.scoring",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "requires": [],
+  "translations": {
+    "en": {
+      "name": "Pie Fight scoring",
+      "description": "Award points by finishing position in Pie Fight for 2–8 players."
+    },
+    "pl": {
+      "name": "Punktacja w bitwie na torty",
+      "description": "Przyznawaj punkty za zajęte miejsce w bitwie na torty dla 2–8 osób."
+    },
+    "de": {
+      "name": "Punkte für die Tortenschlacht",
+      "description": "Vergibt bei 2–8 Spielern Punkte nach Platzierung in der Tortenschlacht."
+    },
+    "fr": {
+      "name": "Points de la bataille de tartes",
+      "description": "Attribue des points selon le classement de la bataille de tartes à 2–8 joueurs."
+    },
+    "it": {
+      "name": "Punti per la battaglia di torte",
+      "description": "Assegna punti in base alla posizione nella battaglia di torte per 2–8 giocatori."
+    },
+    "es": {
+      "name": "Puntos de la batalla de tartas",
+      "description": "Otorga puntos según la clasificación en la batalla de tartas para 2–8 jugadores."
+    },
+    "nl": {
+      "name": "Punten voor het taartgevecht",
+      "description": "Ken punten toe op basis van de eindstand van het taartgevecht voor 2–8 spelers."
+    },
+    "pt": {
+      "name": "Pontos da batalha de tartes",
+      "description": "Atribui pontos pela classificação na batalha de tartes para 2–8 jogadores."
+    },
+    "pt-BR": {
+      "name": "Pontuação da guerra de tortas",
+      "description": "Distribui pontos pela colocação na guerra de tortas para 2–8 jogadores."
+    },
+    "sv": {
+      "name": "Poäng i tårtkrig",
+      "description": "Dela ut poäng efter placering i tårtkrig för 2–8 spelare."
+    },
+    "da": {
+      "name": "Point i lagkagekamp",
+      "description": "Giv point efter placering i lagkagekamp for 2–8 spillere."
+    },
+    "no": {
+      "name": "Poeng i kakekrig",
+      "description": "Del ut poeng etter plassering i kakekrig for 2–8 spillere."
+    },
+    "fi": {
+      "name": "Kakkusodan pisteytys",
+      "description": "Jakaa pisteet sijoituksen mukaan 2–8 pelaajan kakkusodassa."
+    },
+    "ru": {
+      "name": "Очки за битву тортами",
+      "description": "Начисляет очки за место в битве тортами для 2–8 игроков."
+    },
+    "cs": {
+      "name": "Body za dortovou bitvu",
+      "description": "Přiděluje body podle umístění v dortové bitvě pro 2–8 hráčů."
+    },
+    "el": {
+      "name": "Βαθμολογία τουρτοπόλεμου",
+      "description": "Δίνει βαθμούς ανάλογα με τη θέση στον τουρτοπόλεμο για 2–8 παίκτες."
+    },
+    "hr": {
+      "name": "Bodovi za borbu tortama",
+      "description": "Dodjeljuje bodove prema plasmanu u borbi tortama za 2–8 igrača."
+    },
+    "hu": {
+      "name": "A tortacsata pontozása",
+      "description": "A helyezés alapján oszt pontot a 2–8 játékos tortacsatájában."
+    },
+    "tr": {
+      "name": "Pasta savaşı puanları",
+      "description": "2–8 kişilik pasta savaşında sıralamaya göre puan verir."
+    },
+    "uk": {
+      "name": "Бали за битву тортами",
+      "description": "Нараховує бали за місце в битві тортами для 2–8 гравців."
+    },
+    "ja": {
+      "name": "パイ投げの順位点",
+      "description": "2～8人のパイ投げで順位に応じて得点を与えます。"
+    },
+    "ko": {
+      "name": "파이 던지기 순위 점수",
+      "description": "2~8인 파이 던지기에서 순위에 따라 점수를 줍니다."
+    },
+    "zh": {
+      "name": "投掷派大战排名计分",
+      "description": "在 2–8 人的投掷派大战中按名次计分。"
+    }
+  },
+  "description": "Award points by finishing position in Pie Fight for 2–8 players."
+}

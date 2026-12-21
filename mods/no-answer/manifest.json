@@ -1,0 +1,107 @@
+{
+  "apiVersion": 3,
+  "id": "buzz.examples.no-answer",
+  "name": "No answer = wrong answer",
+  "version": "1.2.0",
+  "author": "BuzzRecomp contributors, based on work by eftsev",
+  "type": "gameplay",
+  "event": "eliminator.no_answers",
+  "entry": "scripts/init.lua",
+  "language": "all",
+  "requires": [],
+  "translations": {
+    "en": {
+      "name": "No answer = wrong answer",
+      "description": "If nobody answers in Eliminator, each player loses one life unless it is their last."
+    },
+    "pl": {
+      "name": "Brak odpowiedzi to błąd",
+      "description": "Gdy nikt nie odpowie w Eliminatorze, każdy traci jedno życie, chyba że jest to jego ostatnie."
+    },
+    "de": {
+      "name": "Keine Antwort zählt als Fehler",
+      "description": "Antwortet im Eliminator niemand, verlieren alle ein Leben. Das letzte Leben bleibt erhalten."
+    },
+    "fr": {
+      "name": "Pas de réponse, mauvaise réponse",
+      "description": "Si personne ne répond dans Eliminator, chacun perd une vie, sauf si c’est la dernière."
+    },
+    "it": {
+      "name": "Nessuna risposta vale come errore",
+      "description": "Se nessuno risponde in Eliminator, tutti perdono una vita, tranne l’ultima."
+    },
+    "es": {
+      "name": "No responder cuenta como fallo",
+      "description": "Si nadie responde en Eliminator, todos pierden una vida, salvo la última."
+    },
+    "nl": {
+      "name": "Geen antwoord telt als fout",
+      "description": "Als niemand antwoordt in Eliminator, verliest iedereen een leven. Het laatste leven blijft behouden."
+    },
+    "pt": {
+      "name": "Não responder conta como erro",
+      "description": "Se ninguém responder no Eliminator, todos perdem uma vida, exceto a última."
+    },
+    "pt-BR": {
+      "name": "Não responder conta como erro",
+      "description": "Se ninguém responder no Eliminator, todos perdem uma vida, exceto a última."
+    },
+    "sv": {
+      "name": "Uteblivet svar räknas som fel",
+      "description": "Om ingen svarar i Eliminator förlorar alla ett liv, utom sitt sista."
+    },
+    "da": {
+      "name": "Intet svar tæller som fejl",
+      "description": "Hvis ingen svarer i Eliminator, mister alle et liv, men aldrig det sidste."
+    },
+    "no": {
+      "name": "Manglende svar teller som feil",
+      "description": "Hvis ingen svarer i Eliminator, mister alle et liv, men aldri det siste."
+    },
+    "fi": {
+      "name": "Vastaamatta jättäminen on virhe",
+      "description": "Jos kukaan ei vastaa Eliminatorissa, jokainen menettää elämän. Viimeinen elämä säilyy."
+    },
+    "ru": {
+      "name": "Нет ответа — ошибка",
+      "description": "Если в Eliminator никто не ответит, каждый потеряет одну жизнь, кроме последней."
+    },
+    "cs": {
+      "name": "Bez odpovědi se počítá chyba",
+      "description": "Pokud v kole Eliminator nikdo neodpoví, každý ztratí jeden život kromě posledního."
+    },
+    "el": {
+      "name": "Χωρίς απάντηση μετράει ως λάθος",
+      "description": "Αν δεν απαντήσει κανείς στο Eliminator, όλοι χάνουν μία ζωή, εκτός αν είναι η τελευταία."
+    },
+    "hr": {
+      "name": "Bez odgovora znači pogrešno",
+      "description": "Ako u rundi Eliminator nitko ne odgovori, svi gube po jedan život, osim zadnjeg."
+    },
+    "hu": {
+      "name": "A válasz hiánya hibának számít",
+      "description": "Ha az Eliminator körben senki sem válaszol, mindenki veszít egy életet, kivéve az utolsót."
+    },
+    "tr": {
+      "name": "Yanıt vermemek yanlış sayılır",
+      "description": "Eliminator turunda kimse yanıt vermezse herkes bir can kaybeder. Son can korunur."
+    },
+    "uk": {
+      "name": "Без відповіді — помилка",
+      "description": "Якщо в Eliminator ніхто не відповість, кожен втратить одне життя, крім останнього."
+    },
+    "ja": {
+      "name": "無回答は不正解",
+      "description": "Eliminatorで誰も答えなかった場合、全員のライフが1つ減ります。最後の1つは残ります。"
+    },
+    "ko": {
+      "name": "무응답은 오답 처리",
+      "description": "Eliminator에서 아무도 답하지 않으면 모두 생명을 하나 잃습니다. 마지막 생명은 유지됩니다."
+    },
+    "zh": {
+      "name": "未作答视为答错",
+      "description": "在 Eliminator 回合中，如果无人作答，每人失去一条命，但会保留最后一条命。"
+    }
+  },
+  "description": "If nobody answers in Eliminator, each player loses one life unless it is their last."
+}

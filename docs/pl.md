@@ -10,6 +10,17 @@ Otwórz zakładkę **Mods** w grze, BuzzSetup albo Question Studio. Sprawdź, cz
 - **Remember Language** zapamiętuje wybór z ekranu flag. W ustawieniach możesz zmienić język albo przywrócić pytanie o język przy starcie.
 - **Skip Buzzer Instructions** pozwala osobno pominąć instrukcję podłączania kontrolerów i ostrzeżenie o dwóch zestawach.
 
+## Mody rozgrywki
+
+Cztery dodatki działają w rekompie bez Classic Rounds. [Instrukcja instalacji](gameplay.md) opisuje zależności. Przy aktualizacji z poprzednich przykładów zachowasz dotychczasowe identyfikatory.
+
+- **Extended Rounds** pozwala grać w Pass the Bomb, Pie Fight, Point Stealer i Eliminator w 5–8 osób. W Studio wybierz rundę z gwiazdką w planie dla ośmiu graczy i zbuduj paczkę. Do Pie Fight w osiem osób użyj wersji gry z poprawionym buforem SPU. Starsza wersja może się zawiesić.
+- **Pie Fight Scoring** przyznaje punkty według [tabeli miejsc](../mods/pie-scoring).
+- **Double Pie Fight Points** wymaga Pie Fight Scoring od wersji 1.1.0 i podwaja punkty zdobyte w tej rundzie.
+- **No Answer = Wrong Answer** odbiera po jednym życiu uczestnikom Eliminatora, gdy nikt nie odpowie. Ostatnie życie jest chronione.
+
+Extended Rounds, Pie Fight Scoring i No Answer powstały na podstawie [BuzzQWMods autorstwa eftsev](https://github.com/eftsev/BuzzQWMods). Mnożnik punktów przygotowali autorzy portu.
+
 ## Chcę stworzyć własny mod
 
 Zainstaluj Pythona 3.10 lub nowszego. Uruchom PowerShell w głównym katalogu repozytorium. Narzędzia z przykładów korzystają wyłącznie z biblioteki standardowej.
@@ -49,6 +60,6 @@ W manifeście moda korzystającego z zasobów dodaj `"requires": ["example.marke
 
 Polecenie `python modkit.py inspect-classic` wypisze kolejność ikon, położenie danych w atlasie, liczbę nagrań, długości efektów i statystyki sceny. [README w katalogu moda](../mods/classic-rounds/README.md) opisuje pliki, kolejność odczytu, formaty binarne i narzędzia do ich odtworzenia.
 
-Aby zbudować wszystkie trzy oficjalne mody, uruchom `python build.py`. Wyniki, katalog i sumy kontrolne znajdziesz w `dist/`. Samo budowanie nie publikuje wydania.
+Aby zbudować wszystkie siedem oficjalnych modów, uruchom `python build.py`. Wyniki, katalog i sumy kontrolne znajdziesz w `dist/`. Samo budowanie nie publikuje wydania.
 
 Kod źródłowy jest na [licencji MIT](../LICENSE). Bank głosu prowadzącego podlega osobnej licencji **CC BY-NC 4.0**. Przed udostępnieniem zasobów sprawdź [warunki i autorów](../mods/classic-rounds/NOTICE.txt). Pliki wyciągnięte z własnej gry zachowaj lokalnie.
