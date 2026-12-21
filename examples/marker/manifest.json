@@ -1,0 +1,12 @@
+{
+  "apiVersion": 3,
+  "id": "example.marker",
+  "name": "Marker resources",
+  "description": "A reusable sprite and cue for a round script.",
+  "version": "1.0.0",
+  "type": "roundLibrary",
+  "language": "all",
+  "entry": "scripts/marker.lua",
+  "provides": ["ExampleMarker"],
+  "resources": ["scene.txt", "effects.bin"]
+}

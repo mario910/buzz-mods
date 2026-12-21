@@ -37,7 +37,7 @@ def build(tag):
         dest = out / filename
         with zipfile.ZipFile(dest, "w") as archive:
             for path in sorted(src.rglob("*")):
-                if path.is_file():
+                if path.is_file() and path != src / "README.md":
                     archive.writestr(zipfile.ZipInfo(path.relative_to(src).as_posix()), path.read_bytes())
         with zipfile.ZipFile(dest) as archive:
             if archive.testzip():

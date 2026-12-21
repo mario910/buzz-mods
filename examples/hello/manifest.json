@@ -1,0 +1,18 @@
+{
+  "apiVersion": 3,
+  "id": "example.hello",
+  "name": "Hello Buzz",
+  "version": "1.0.0",
+  "description": "Log one line when the frontend starts.",
+  "language": "all",
+  "type": "frontend",
+  "entry": "scripts/init.lua",
+  "menu": [{"id": "greeting", "label": "Log greeting", "default": true}],
+  "translations": {
+    "pl": {
+      "name": "Witaj, Buzz!",
+      "description": "Zapisz komunikat w dzienniku przy starcie menu.",
+      "greeting": "Zapisuj powitanie"
+    }
+  }
+}
