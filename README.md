@@ -17,7 +17,7 @@ Seven legacy packages still use [API 4](docs/api4.md). Character Roster Expansio
 
 | Download | What it does | Source |
 | --- | --- | --- |
-| CharacterRoster.buzzmod | Import Quiz TV characters directly from disc. Legacy Music Quiz support needs a local recipe. Requires API 6 and a local resource pack. | [Converter and instructions](mods/character-roster) |
+| CharacterRoster.buzzmod | Import Quiz TV and Ultimate Music Quiz characters directly from disc. Requires API 6 and a local resource pack. | [Converter and instructions](mods/character-roster) |
 | [Classic Rounds](https://github.com/mario910/buzz-mods/releases/latest/download/ClassicRounds.buzzmod) | Nine rounds with animated intros, music, effects and a synthetic host. Toggle commentary in Mods. | [File formats and scripts](mods/classic-rounds/README.md) |
 | [Remember Language](https://github.com/mario910/buzz-mods/releases/latest/download/RememberLanguage.buzzmod) | Remember the selected language, change it in Mods, reset it for one launch or ask at every startup. | [Saved state example](mods/remember-language) |
 | [Skip Buzzer Instructions](https://github.com/mario910/buzz-mods/releases/latest/download/SkipBuzzerInstructions.buzzmod) | Skip the connection guide and two-set warning independently or show them on first use. Disconnected devices retain the normal flow. | [Frontend hooks](mods/skip-buzzer-instructions) |

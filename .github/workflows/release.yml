@@ -25,7 +25,16 @@ jobs:
               assert not any(n.endswith((".cpp", ".pak", ".bmm")) for n in mod.namelist())
           with ZipFile("dist/BuzzModSDK.zip") as sdk:
               assert sdk.read("mods/character-roster/wasm/convert.cpp")
+              assert sdk.read("mods/character-roster/wasm/music.h")
+              assert sdk.read("sdk/verify_music.py")
               assert sdk.read("sdk/wasm/buzz.h")
+          PY
+          python3 -m zipfile -e dist/BuzzModSDK.zip /tmp/roster-sdk
+          python3 /tmp/roster-sdk/sdk/buzzmod.py build /tmp/roster-sdk/mods/character-roster --out /tmp/roster.buzzmod
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("dist/CharacterRoster.buzzmod") as release, ZipFile("/tmp/roster.buzzmod") as rebuilt:
+              assert release.read("studio/convert.wasm") == rebuilt.read("studio/convert.wasm")
           PY
           python3 sdk/buzzmod.py validate mods/character-roster
           python3 sdk/buzzmod.py validate examples/api5-menu

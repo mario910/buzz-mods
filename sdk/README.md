@@ -20,7 +20,7 @@ python sdk/buzzmod.py build mods/character-roster --out CharacterRoster.buzzmod
 
 Alternatively set BUZZ_ZIG to a Zig 0.14.1 executable. Place each independent C++17 translation unit in wasm/name.cpp. Include buzz.h and use local headers for shared code. The SDK builds studio/name.wasm when packaging. Source files stay in Git and the SDK zip. The release workflow compiles both the example and the roster on each PR and release. End users need only Studio and the built mod.
 
-In Character Roster Expansion, studio/disc.lua orchestrates conversion, studio/textures.lua rebuilds texture pages using studio/materials.lua, wasm/convert.cpp converts geometry and motion, and studio/patch.lua updates both game script archives. The legacy recipe branch lives in studio/main.lua, studio/recipe.lua and studio/scripts.lua.
+In Character Roster Expansion, studio/disc.lua orchestrates conversion, studio/textures.lua rebuilds texture pages using studio/materials.lua, wasm/convert.cpp converts geometry and motion, and studio/patch.lua updates both game script archives. For Ultimate Music Quiz, wasm/music.h converts the ES02 skeleton, mesh, materials and portrait camera. studio/music.lua maps animations, props and shared textures. studio/speech.lua registers voice variations. Use verify_music.py with a locally generated five-character resource pack.
 
 Use Python 3.10+ and a matching desktop Question Studio. Set BUZZ_STUDIO to the full executable path, or pass --studio. A packaged SDK contains the examples beside this folder. Set the Lua Language Server workspace.library option to the absolute path of sdk/library. Keep guest scripts compatible with Lua 5.1 and Studio tools compatible with Lua 5.4.
 

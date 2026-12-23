@@ -391,6 +391,7 @@ static U anim(Buffer a,Buffer d,Buffer es,Buffer out,Buffer config) {
     }
     return at;
 }
+#include "music.h"
 BUZZ_RUN {
     Buffer input{buzz::input(),size},out{reinterpret_cast<byte *>(32u<<20),32u<<20};
     if (input.b(0)=='N') {
@@ -403,6 +404,8 @@ BUZZ_RUN {
     }
     U n=input.u(1),m=input.u(5);
     Buffer source=input.slice(9,n),donor=input.slice(9+n,m);
+    if (input.b(0)=='U') return result(out.ptr,musicMesh(source,donor,out,input.tail(9+n+m)));
+    if (input.b(0)=='E') return result(out.ptr,musicMaterials(source,donor,out));
     if (input.b(0)=='M') return result(out.ptr,geom(source,donor,out,input.tail(9+n+m)));
     check(input.b(0)=='A');
     auto model=input.tail(9+n+m);

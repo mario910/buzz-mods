@@ -86,11 +86,13 @@ local function character(f,actor)
     for i,v in ipairs(f.const) do
         if v==34 then f.const[i]=id
         elseif rename[v] then f.const[i]=rename[v]
-        elseif type(v)=="string" and v:find("^BZ9_GUI_") then f.const[i]=v:gsub("BZ9_GUI_","BZ3_GUI_"):gsub("Vampire",actor.portrait)
+        elseif type(v)=="string" and v:find("^BZ9_GUI_") then f.const[i]=v:gsub("BZ9_GUI_",actor.music and "MUM_GUI_" or "BZ3_GUI_"):gsub("Vampire",actor.portrait)
+        elseif actor.music and type(v)=="string" and v:find("PIESPLAT") then f.const[i]=v:gsub("VAMPIRE",ch)
         elseif type(v)=="string" and v:find("OVERTHEEDGE") then f.const[i]=v:gsub("VAMPIRE","KNIGHT") end
     end
     assert(f.code[3]&63==2)
     f.code[3]=abc(2,0,actor[5] and 0 or 1,0)
+    if actor.music then return end
     for pc,v in ipairs(f.code) do
         if v&63==7 and f.const[(v>>14)+1]=="CD_CS_COSTUMES" then
             local set=f.code[pc-2]
@@ -131,11 +133,11 @@ local function apply(actors)
         end
         patch("characterlist","characterlist",function(f) roster(f,actors) end)
         for _,actor in ipairs(actors) do
-            patch("character_34","character_"..actor[1],function(f) character(f,actor) end)
+            if not actor.stock then patch("character_34","character_"..actor[1],function(f) character(f,actor) end) end
         end
         local function each(edit)
             return function(f)
-                for _,actor in ipairs(actors) do edit(f,actor[2]:upper()) end
+                for _,actor in ipairs(actors) do if not actor.stock then edit(f,actor[2]:upper()) end end
             end
         end
         patch("quizsupportcode_contestants","quizsupportcode_contestants",each(contestants))

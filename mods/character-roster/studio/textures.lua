@@ -64,24 +64,37 @@ local function encode(rows)
     end
     return compress(pad(pack(">I4I2I2",65536,count,size)..table.concat(dir),128)..table.concat(body))
 end
-local function portraits(disc,hash,actors)
+local function decode(data) return entries(read(data),32) end
+local function portraits(hash,actors,graphics)
     local file="Global/GRAPHICS/BZ3_GUI/ContSel.ete"
-    local tv=entries(read(assert(Studio.read(disc,"GLOBAL.PAK",file))),16)
-    local rows=entries(read(assert(Studio.read("game","GLOBAL.PAK",file))),32)
+    local rows=decode(assert(Studio.read("game","GLOBAL.PAK",file)))
     local wanted={}
     for _,actor in ipairs(actors) do
-        for _,id in ipairs({"CONT_SEL_%s","CONT_SEL_%s_OFF","COSTUME_SEL_%s","COSTUME_SEL_%s_A","COSTUME_SEL_%s_B","COSTUME_SEL_%s_C"}) do
-            wanted[hash("BZ3_GUI_"..id:format(actor.portrait:upper())..".GTF")]=true
+        if not actor.stock then
+            local source=actor.source
+            wanted[source]=wanted[source] or {}
+            local prefix=actor.music and "MUM_GUI_" or "BZ3_GUI_"
+            for i,id in ipairs({"CONT_SEL_%s","CONT_SEL_%s_OFF","COSTUME_SEL_%s","COSTUME_SEL_%s_A","COSTUME_SEL_%s_B","COSTUME_SEL_%s_C"}) do
+                if i<6 or not actor.music then
+                    wanted[source][hash(prefix..id:format(actor.portrait:upper())..".GTF")]=true
+                end
+            end
         end
     end
-    for i=0,#tv do
-        local v=tv[i]
-        if wanted[v.key] then
-            rows[#rows+1]=v
-            wanted[v.key]=nil
+    for _,source in ipairs({"previous","qtv_eu","qtv_us","umq"}) do
+        if wanted[source] then
+            local stride=source:match("^qtv") and 16 or 32
+            local other=entries(read(graphics(source,file)),stride)
+            for i=0,#other do
+                local v=other[i]
+                if wanted[source][v.key] then
+                    rows[#rows+1]=v
+                    wanted[source][v.key]=nil
+                end
+            end
+            assert(not next(wanted[source]),"Missing portraits in "..source)
         end
     end
-    assert(not next(wanted),"Missing Quiz TV portraits")
     Studio.write("GLOBAL.PAK",file,encode(rows))
 end
 local families=Studio.include("studio/materials.lua")
@@ -154,4 +167,4 @@ local function convert(src,qw,model,hash)
     local ema=pad(base:sub(1,4)..pack(">I2",nm)..base:sub(7,24)..table.concat(headers),16)..table.concat(body)
     return encode(rows),ema,table.concat(flags)
 end
-return {convert=convert,portraits=portraits}
+return {convert=convert,portraits=portraits,decode=decode,encode=encode}

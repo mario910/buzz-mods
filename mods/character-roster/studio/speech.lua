@@ -1,5 +1,5 @@
 -- Adapted from eftsev's moodfix.py and speechfix.py (MIT).
-local channels={[5]="00",[2]="04",[3]="02",[8]="10",[12]="01",[13]="03",[18]="13",[25]="11",[35]="15"}
+local channels={[5]="00",[2]="04",[3]="02",[8]="10",[12]="01",[13]="03",[18]="13",[25]="11",[35]="15",[46]="26"}
 local function comments(text,lang,actors,items)
     local nl="\r\r\n"
     local lines,headers={},{}
