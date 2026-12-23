@@ -1,0 +1,1 @@
+{"apiVersion":6,"type":"studio","id":"example.wasm","version":"1.0.0","name":"ASCII uppercase","studio":{"entry":"studio/main.lua","output":"text"}}

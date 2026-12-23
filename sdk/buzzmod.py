@@ -52,11 +52,11 @@ def validate(root):
     data = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
     check(data['id']!='packs' and ID.fullmatch(data['id']) and len(data['id']) <= 60, 'invalid ID')
     check(re.fullmatch(r'\d+\.\d+\.\d+', data['version']), 'use major.minor.patch')
-    check(type(data['apiVersion']) is int and data['apiVersion'] in range(1,6), 'unsupported API')
+    check(type(data['apiVersion']) is int and data['apiVersion'] in range(1,7), 'unsupported API')
     check(data['name'].strip(), 'empty name')
     if data['apiVersion'] >= 4:
         check(not {'hooks','event','events'}.intersection(data), 'register events and hooks in Lua')
-    if data['apiVersion'] == 5:
+    if data['apiVersion'] >= 5:
         check(data['type'] in ('assets','gameplay','frontend','roundLibrary','studio'), 'unknown type')
         check(data.get('language','all')=='all','API 5 packages must be global')
         if 'studio' in data:
@@ -96,7 +96,31 @@ def validate(root):
             content=path.read_text(encoding='utf-8')
             for ref in re.findall(r"""(?:Buzz|Studio)\.include\(\s*['"]([^'"]+)['"]""",content):
                 check(ref in keys,'missing include '+ref)
+    if any(k.startswith('wasm/') or k.endswith('.wasm') for k in keys):
+        check(data['apiVersion']==6 and 'studio' in data, 'WASM requires API 6 Studio')
     return data,files
+
+
+def compile_wasm(root, files):
+    """Compile the SDK convention wasm/name.cpp into studio/name.wasm."""
+    for key,path in files:
+        if not key.startswith('wasm/') or path.suffix!='.cpp':
+            continue
+        check(re.fullmatch(r'wasm/[A-Za-z0-9_-]+[.]cpp',key), 'invalid WASM source')
+        dest='studio/'+path.stem+'.wasm'
+        check(not any(k.lower()==dest.lower() for k,_ in files), 'remove prebuilt '+dest)
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)/'module.wasm'
+            zig=[os.environ['BUZZ_ZIG']] if os.getenv('BUZZ_ZIG') else [sys.executable,'-m','ziglang']
+            subprocess.run(zig+['cc','-target','wasm32-freestanding','-std=c++17',
+                '-nostdlib','-fno-exceptions','-fno-rtti','-fno-stack-protector','-O2','-g0',
+                '-I',str(Path(__file__).resolve().parent/'wasm'),'-Wl,--no-entry',
+                '-Wl,--initial-memory=67108864','-Wl,--max-memory=67108864',
+                '-Wl,-z,stack-size=524288','-Wl,--export-memory','-Wl,--strip-all',
+                str(path.resolve()),'-o',str(out)],check=True)
+            blob=out.read_bytes()
+            check(len(blob)<=4194304 and blob.startswith(b'\0asm\1\0\0\0'), 'invalid WASM binary')
+            yield dest,blob
 
 
 def build(root,output):
@@ -107,7 +131,10 @@ def build(root,output):
         staged=Path(tmp)/'build'
         with ZipFile(staged,'w') as archive:
             for key,path in files:
-                archive.writestr(ZipInfo(key),path.read_bytes())
+                if not key.startswith('wasm/'):
+                    archive.writestr(ZipInfo(key),path.read_bytes())
+            for key,blob in compile_wasm(root,files):
+                archive.writestr(ZipInfo(key),blob)
         with ZipFile(staged) as archive:
             check(archive.testzip() is None,'bad package')
         os.replace(staged, output)

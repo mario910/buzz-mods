@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 import zipfile
+from sdk.buzzmod import build as sdk_build
 
 LOCALES = set("en pl de fr it es nl pt pt-BR sv da no fi ru cs el hr hu tr uk ja ko zh".split())
 PACKAGES = {
@@ -29,7 +30,7 @@ def build(tag):
         src = Path("mods", folder)
         data = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
         entry = data.get("entry") or data["studio"]["entry"]
-        if data["id"] in ids or data["apiVersion"] not in (4, 5) or not (src / entry).is_file():
+        if data["id"] in ids or data["apiVersion"] not in (4, 5, 6) or not (src / entry).is_file():
             raise ValueError(folder)
         if {"event", "events", "hooks"} & data.keys():
             raise ValueError(f"{folder}: declare events and hooks in Lua")
@@ -43,12 +44,15 @@ def build(tag):
             if (set(labels) != keys if data["apiVersion"] == 4 else not keys.issubset(labels)) or any(not 0 < len(s) <= 120 or not s.isprintable() for s in labels.values()):
                 raise ValueError(f"{folder}: invalid translation for {code}")
         dest = out / filename
-        with zipfile.ZipFile(dest, "w") as archive:
-            for path in sorted(src.rglob("*")):
-                if path.is_symlink() or path.suffix.lower() in (".iso", ".bmm", ".buzzresources", ".pak"):
-                    raise ValueError(f"Local data in package: {path}")
-                if path.is_file() and path != src / "README.md":
-                    archive.writestr(zipfile.ZipInfo(path.relative_to(src).as_posix()), path.read_bytes())
+        if data["apiVersion"] == 6:
+            sdk_build(src, dest)
+        else:
+            with zipfile.ZipFile(dest, "w") as archive:
+                for path in sorted(src.rglob("*")):
+                    if path.is_symlink() or path.suffix.lower() in (".iso", ".bmm", ".buzzresources", ".pak"):
+                        raise ValueError(f"Local data in package: {path}")
+                    if path.is_file() and path != src / "README.md":
+                        archive.writestr(zipfile.ZipInfo(path.relative_to(src).as_posix()), path.read_bytes())
         with zipfile.ZipFile(dest) as archive:
             if archive.testzip():
                 raise ValueError(filename)
@@ -58,9 +62,9 @@ def build(tag):
                         "file": filename, "size": dest.stat().st_size, "sha256": digest})
     sdk = out / "BuzzModSDK.zip"
     with zipfile.ZipFile(sdk, "w", zipfile.ZIP_DEFLATED) as archive:
-        for folder in ("sdk","examples/api5-menu","examples/api5-round","examples/api5-questions","mods/character-roster"):
+        for folder in ("sdk","examples/api6-wasm","examples/api5-menu","examples/api5-round","examples/api5-questions","mods/character-roster"):
             for path in sorted(Path(folder).rglob("*")):
-                if path.is_file() and not path.is_symlink() and path.suffix in (".lua",".py",".json",".md",".tsv",".txt"):
+                if path.is_file() and not path.is_symlink() and path.suffix in (".lua",".py",".json",".md",".tsv",".txt",".h",".cpp"):
                     archive.writestr(zipfile.ZipInfo(path.as_posix()), path.read_bytes())
         archive.writestr(zipfile.ZipInfo("LICENSE"), Path("LICENSE").read_bytes())
     checksums.append(hashlib.sha256(sdk.read_bytes()).hexdigest() + "  " + sdk.name)

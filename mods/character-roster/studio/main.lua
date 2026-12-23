@@ -61,6 +61,7 @@ local function portraits(r,e)
 end
 
 local function build(inputs)
+    if not inputs.recipe then return Studio.include("studio/disc.lua")(inputs) end
     assert(inputs.qtv_eu or inputs.qtv_us or inputs.umq,"Select Quiz TV or Ultimate Music Quiz")
     if inputs.selection then inputs.selection=inputs.selection:gsub("%s+","") end
     local r=recipe(inputs)
