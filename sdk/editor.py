@@ -1,4 +1,5 @@
 """Schema-driven editor for the SDK's own question types."""
+import copy
 import json
 import os
 import re
@@ -57,11 +58,22 @@ def apply(schema,doc,row,values):
         doc['questions'].append(row)
 
 
-def save(path,data):
+def snapshot(path):
+    try:
+        return path.read_bytes()
+    except FileNotFoundError:
+        return None
+
+
+def save(path,data,expected=None):
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         staged=Path(tmp)/'project'
         staged.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        if snapshot(path)!=expected:
+            raise ValueError('Project changed on disk. Reopen it before saving.')
+        written=staged.read_bytes()
         os.replace(staged,path)
+        return written
 
 
 def edit(a):
@@ -70,6 +82,7 @@ def edit(a):
     if not a.out or not a.out.name.endswith('.buzz.json'):
         raise ValueError('specify --out project.buzz.json')
     schema=schema_for(a.source)
+    baseline=snapshot(a.out)
     doc=project(a.out,schema)
     root=tk.Tk()
     root.title(schema['type']+' | Buzz SDK')
@@ -98,16 +111,20 @@ def edit(a):
             var.set(v)
     def refresh():
         rows[:]=[{}]+[q for q in doc['questions'] if q.get('mod_question',{}).get('type')==schema['type']]
-        options['values']=['+ New question']+[r['question'] for r in rows[1:]]
+        options['values']=['+ New question']+[f"{i}. {r['question']}" for i,r in enumerate(rows[1:],1)]
         options.current(0)
         select()
     def commit():
+        nonlocal doc,baseline
         try:
-            row=rows[options.current()]
+            selected=rows[options.current()]
+            candidate=copy.deepcopy(doc)
+            row=next((q for q,old in zip(candidate['questions'],doc['questions']) if old is selected),{})
             if row.get('correct_indices'):
                 raise ValueError('Edit multiple answers in Question Studio')
-            apply(schema,doc,row,[v.get() for v in controls])
-            save(a.out,doc)
+            apply(schema,candidate,row,[v.get() for v in controls])
+            baseline=save(a.out,candidate,baseline)
+            doc=candidate
             refresh()
         except (ValueError,OSError) as exc:
             messagebox.showerror('Cannot save',str(exc))

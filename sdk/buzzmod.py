@@ -50,20 +50,32 @@ def init(root, kind):
 
 def validate(root):
     data = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
-    check(ID.fullmatch(data['id']) and len(data['id']) <= 60, 'invalid ID')
+    check(data['id']!='packs' and ID.fullmatch(data['id']) and len(data['id']) <= 60, 'invalid ID')
     check(re.fullmatch(r'\d+\.\d+\.\d+', data['version']), 'use major.minor.patch')
-    check(data['apiVersion'] in range(1,6), 'unsupported API')
+    check(type(data['apiVersion']) is int and data['apiVersion'] in range(1,6), 'unsupported API')
     check(data['name'].strip(), 'empty name')
     if data['apiVersion'] >= 4:
         check(not {'hooks','event','events'}.intersection(data), 'register events and hooks in Lua')
     if data['apiVersion'] == 5:
         check(data['type'] in ('assets','gameplay','frontend','roundLibrary','studio'), 'unknown type')
+        check(data.get('language','all')=='all','API 5 packages must be global')
+        if 'studio' in data:
+            entry=data['studio']['entry']
+            check(entry.startswith('studio/') and entry.endswith('.lua'), 'invalid Studio entry')
         if data['type']=='studio':
-            check(data['studio']['output'] in ('text','questions'),'invalid tool output')
-        elif data['type']=='assets':
-            check(data['resources']['schema']>0 and ID.fullmatch(data['resources']['id']), 'invalid resource contract')
-        else:
+            check('resources' not in data and data['studio']['output'] in ('text','questions'),'invalid tool output')
+        elif data['type']!='assets':
             check(data.get('entry'), 'missing entry')
+        if data['type']=='assets' or 'resources' in data or ('studio' in data and data['type']!='studio'):
+            spec=data.get('resources')
+            check(isinstance(spec,dict) and type(spec.get('schema')) is int and spec['schema']>0
+                  and ID.fullmatch(spec.get('id','')) and len(spec['id'])<=60 and spec['id']!='packs',
+                  'invalid resource contract')
+            check(re.fullmatch(r'any|[A-Z]{4}[0-9]{5}',spec.get('target','any')), 'invalid target')
+            required=spec.get('required',[])
+            check(isinstance(required,list) and all(re.fullmatch(
+                r'(?:GLOBAL(?:SCRIPTS)?|CHRSND[0-9]{2})\.PAK|BCES00647_(?:GLOBALSCRIPTS\.SDAT|(?:POL|CRO|CZE|GRC|RUS)(?:\.EDAT|SCRIPTS\.SDAT))',
+                key) for key in required), 'invalid required archives')
     names, files = set(), []
     for path in sorted(root.rglob('*')):
         key = path.relative_to(root).as_posix()
@@ -179,6 +191,8 @@ def main():
                     result=invoke(a,rt,'install','--file',str(package))
                     mod=next(m for m in result['mods'] if m['id']==info['id'])
                     print(mod['id'],mod.get('blocked','installed'),flush=True)
+                    if a.command in ('test','simulate','debug') and mod.get('blocked') and info['type']!='studio' and not info.get('resources'):
+                        raise ValueError(mod['blocked'])
                     if a.command in ('simulate','debug') or (a.command=='watch' and a.event):
                         from simulate import simulate
                         simulate(a,rt/'mods'/info['id'],info)
@@ -203,5 +217,5 @@ def main():
 if __name__=='__main__':
     try:
         main()
-    except (OSError,ValueError,KeyError,subprocess.TimeoutExpired) as e:
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.TimeoutExpired) as e:
         sys.exit(str(e))

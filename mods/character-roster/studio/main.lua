@@ -92,6 +92,8 @@ local function build(inputs)
     local list,camera,edge=r.entries[1],r.entries[19],r.entries[20]
     if inputs.mode~="Replace" then
         previous=Studio.read("previous","GLOBALSCRIPTS.PAK",list.name)
+        assert(not Studio.hasPrevious or (previous and #scripts.order(previous)>0),
+            "Cannot read installed roster. Repair it or explicitly choose Replace.")
     end
     if previous then
         for _,id in ipairs(scripts.order(previous)) do
@@ -101,7 +103,9 @@ local function build(inputs)
                     local def=definitions[id]
                     if def then outputScript(def.name,assert(Studio.read("previous","GLOBALSCRIPTS.PAK",def.name))) end
                     local bank=("CHRSND%02d.PAK"):format(id)
-                    for _,key in ipairs(Studio.members("previous",bank)) do
+                    local members=Studio.members("previous",bank)
+                    assert(not banks[id] or #members>0,"Missing installed voice bank: "..name)
+                    for _,key in ipairs(members) do
                         Studio.write(bank,key,assert(Studio.read("previous",bank,key)))
                     end
                     for _,e in ipairs(graphics[name:upper()]) do
@@ -113,6 +117,7 @@ local function build(inputs)
             end
         end
     end
+    assert(not previous or #names==#scripts.order(previous),"Unknown installed characters. Update the converter.")
     local existing=#names
     local base=assert(r.rebuild(definitions[2]),"Check your Quiz World update")
     local function add(id,name)

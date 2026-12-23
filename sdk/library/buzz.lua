@@ -73,6 +73,8 @@ Studio = {tools={}}
 ---@param spec StudioTool
 ---@return StudioTool
 function Studio.tools.register(spec) end
+---@type boolean
+Studio.hasPrevious = false
 function Studio.include(path) end
 ---@return string
 function Studio.file(handle,sha256) end

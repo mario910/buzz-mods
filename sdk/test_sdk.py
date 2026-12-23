@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,6 +28,25 @@ class SDKTest(unittest.TestCase):
             (folder/'recipe.bmm').write_bytes(b'local input')
             with self.assertRaises(ValueError):
                 validate(folder)
+
+    def test_resource_contract(self):
+        folder=self.root/'local.resources'
+        init(folder,'assets')
+        path=folder/'manifest.json'
+        data=json.loads(path.read_text(encoding='utf8'))
+        for patch in [{'target':'x'}, {'required':'GLOBAL.PAK'}, {'required':['bad']}, {'schema':True}]:
+            path.write_text(json.dumps({**data,'resources':{**data['resources'],**patch}}),encoding='utf8')
+            with self.assertRaises(ValueError):
+                validate(folder)
+
+    def test_external_save(self):
+        path=self.root/'open.buzz.json'
+        baseline=save(path,{'revision':1})
+        baseline=save(path,{'revision':2},baseline)
+        path.write_bytes(b'changed elsewhere')
+        with self.assertRaises(ValueError):
+            save(path,{'revision':3},baseline)
+        self.assertEqual(path.read_bytes(),b'changed elsewhere')
 
     def test_editor(self):
         schema=schema_for(Path(__file__).resolve().parents[1]/'examples/api5-questions')
