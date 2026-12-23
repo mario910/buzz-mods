@@ -18,6 +18,7 @@ jobs:
           python3 sdk/test_sdk.py
           python3 sdk/buzzmod.py validate mods/character-roster
           python3 sdk/buzzmod.py validate examples/api5-menu
+          python3 sdk/buzzmod.py validate examples/api5-round
           python3 sdk/buzzmod.py validate examples/api5-questions
       - if: github.event_name == 'push' && github.ref_type == 'tag'
         run: python3 build.py "$GITHUB_REF_NAME"

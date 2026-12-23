@@ -58,7 +58,7 @@ def build(tag):
                         "file": filename, "size": dest.stat().st_size, "sha256": digest})
     sdk = out / "BuzzModSDK.zip"
     with zipfile.ZipFile(sdk, "w", zipfile.ZIP_DEFLATED) as archive:
-        for folder in ("sdk","examples/api5-menu","examples/api5-questions","mods/character-roster"):
+        for folder in ("sdk","examples/api5-menu","examples/api5-round","examples/api5-questions","mods/character-roster"):
             for path in sorted(Path(folder).rglob("*")):
                 if path.is_file() and not path.is_symlink() and path.suffix in (".lua",".py",".json",".md",".tsv",".txt"):
                     archive.writestr(zipfile.ZipInfo(path.as_posix()), path.read_bytes())

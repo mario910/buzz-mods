@@ -16,7 +16,7 @@ The other starter types are gameplay and assets. Validate checks paths, IDs and 
 
 ## Studio tools
 
-See examples/api5-questions for a complete importer. A Studio-only manifest has type studio, studio.entry and studio.output set to questions or text. Studio tools stay available without an enabled game component. For an asset provider set type assets and declare resources with an id, positive schema number, optional target title ID and required archive names. The optional target requires the corresponding prepared update. Gameplay, frontend and roundLibrary packages can also declare resources and studio.entry.
+See examples/api5-questions for a complete importer. A Studio-only manifest has type studio, studio.entry and studio.output set to questions or text. Studio tools stay available without an enabled game component. For an asset provider set type assets and declare resources with an id, positive schema number, optional target title ID and required archive names. The optional target requires the corresponding prepared update. Gameplay, frontend and roundLibrary packages can also declare resources and studio.entry. API 5 round libraries use bundledResources for the list of built-in presentation files. API 4 libraries retain the original resources array.
 
 ```powershell
 python sdk/buzzmod.py resources examples/api5-questions --runtime D:\Buzz\recompdata\game\runtime --input "input=D:\example.tsv" --out D:\sample.buzz.json
@@ -57,6 +57,12 @@ Install the optional Lua 5.1 runtime with `python -m pip install lupa==2.9`. The
 python sdk/buzzmod.py simulate examples/api5-menu --event frontend.home --players 8
 python sdk/buzzmod.py debug examples/api5-menu --list
 python sdk/buzzmod.py watch examples/api5-menu --event frontend.home
+```
+
+The example in examples/api5-round isolates a scoring rule from the full round loop. With PowerShell 7.3+ run the following command to test two contestants with different buttons.
+
+```powershell
+python sdk/buzzmod.py simulate examples/api5-round --players 2 --event BuzzStartRound --context '{"args":[100,2],"buttons":[2,1]}' --expect '{"value":1}'
 ```
 
 Use --event with the registered event, a hook such as modifyReturn:BuzzPie.points or BuzzStartRound. Supply a JSON object with --context including args, results, buttons, question or answers. Use --expect with a JSON object to check output keys. Lua tables become JSON objects with one-based numeric keys represented as strings. Debug traces generated lines by default. Use --line N to break at a generated line, inspect locals and step with Enter. Press c to continue or q to stop. Watch with --event repeats the simulation on edits in isolation.
