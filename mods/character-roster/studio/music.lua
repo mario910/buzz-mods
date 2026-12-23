@@ -48,9 +48,42 @@ local function prop(c)
     end
     return out
 end
-local substitutes={BOMB_CATCH="HIT_BUZZER",BOMB_HOLD_ALTER="IDLE_NEUTRAL_ALTER_A",
-    BOMB_THROW="TAUNT_A",BOMB_EXPLODE="PIE_HIT_FACE",TAUNT_B="TAUNT_A"}
-local function animation(src,knight,ch,hash,suffixes)
+-- Adapted from eftsev's bomb_build2.PLAN and bombfit.VAMPIRE_FROM_GRAN.
+local donors={ROBOTSUIT="Wrestler",GENERAL="Quizman",RAZOR="Gran",BALLERINA="Gran",VAMPIRE="Gran"}
+local vampireMap=string.char(
+    0,1, 11,24, 12,25, 13,26, 14,27, 38,53, 39,54, 41,55, 42,56, 43,57, 44,58, 45,59,
+    1,4, 2,5, 3,6, 4,7, 6,14, 7,15, 8,16, 9,17, 15,29, 16,30, 18,31, 21,32, 22,33,
+    23,34, 24,35, 25,36, 26,37, 27,38, 28,39, 32,43, 33,44, 34,45, 29,40, 30,41, 31,42,
+    35,46, 36,47, 37,48, 48,62, 49,63, 51,64, 52,65, 53,66, 54,67, 55,68, 56,69, 57,70,
+    58,71, 59,72, 63,76, 64,77, 65,78, 60,73, 61,74, 62,75, 66,79, 67,80, 68,81)
+local function skeleton(model)
+    local p=152+u(model,168)
+    return model:sub(p+1,p+u(model,p+8))
+end
+local function bombSet(ch,rig,hash,read)
+    local donor=assert(donors[ch])
+    local source=skeleton(read("game",donor.."1","emo"))
+    local anim=clips(read("game",donor.."1","ean"),24)
+    local result={}
+    local map=ch=="VAMPIRE" and vampireMap or ""
+    for i,phase in ipairs({"INTRO","HOLD","HOLD_ALTER","CATCH","THROW","EXPLODE","OUTRO"}) do
+        local suffix="BOMB_"..phase
+        local item="BOMB"..phase:gsub("_","")
+        local clip=assert(anim[hash("BZ9_"..donor:upper().."_"..suffix..".ANIM")]).clip
+        local obj=anim[hash("MO.BOMBPARENT."..donor:upper()..item..".ANIM")]
+        assert(phase=="EXPLODE" or (obj and obj.sec))
+        local data=pack(">Bs4s4s4s4s4",i-1,source,rig,clip,obj and obj.clip or "",obj and obj.sec or "")..map
+        local bytes=Studio.wasm("studio/bomb.wasm",data)
+        local body,at=unpack(">s4",bytes)
+        result[suffix]=body
+        if obj then
+            obj.clip=bytes:sub(at)
+            result[item]=obj
+        end
+    end
+    return result
+end
+local function animation(src,knight,ch,hash,suffixes,bombs)
     assert(u(src,0)==0x10400 and u(knight,0)==0x10200,"Unknown animation version")
     local own,base=clips(src,16),clips(knight,24)
     local rows,body={},{}
@@ -75,8 +108,8 @@ local function animation(src,knight,ch,hash,suffixes)
         end
     end
     for s in suffixes:gmatch("%S+") do
-        local r=lookup(s) or lookup(substitutes[s] or "IDLE_NEUTRAL") or lookup("IDLE_NEUTRAL")
-        emit(hash("BZ9_"..ch.."_"..s..".ANIM"),assert(r,"Unknown Music Quiz animation set").clip)
+        local r=lookup(s) or (s=="TAUNT_B" and lookup("TAUNT_A"))
+        emit(hash("BZ9_"..ch.."_"..s..".ANIM"),assert(bombs[s] or r and r.clip,"Missing "..ch.." "..s))
     end
     local function add(name,pie)
         local r=assert(base[hash(name:format("KNIGHT"))],"Missing prop "..name)
@@ -84,7 +117,10 @@ local function animation(src,knight,ch,hash,suffixes)
         emit(key,pie and own[key] and prop(own[key].clip) or r.clip,r)
     end
     for s in ("PIE1CHEST PIE1FACE PIE3FACE"):gmatch("%S+") do add("MO.PIEPARENT."..s.."%s.ANIM",true) end
-    for s in ("CATCH HOLD HOLDALTER INTRO OUTRO THROW"):gmatch("%S+") do add("MO.BOMBPARENT.%sBOMB"..s..".ANIM") end
+    for s in ("CATCH HOLD HOLDALTER INTRO OUTRO THROW"):gmatch("%S+") do
+        local item=assert(bombs["BOMB"..s])
+        emit(hash("MO.BOMBPARENT."..ch.."BOMB"..s..".ANIM"),item.clip,item)
+    end
     for i=1,2 do add("AN.SOOT_CHEST_"..i..".SHADERANIM") end
     assert(#rows==51)
     blob("",128)
@@ -123,6 +159,7 @@ return function(disc,hash,convert,read,textures,suffixes,graphics)
     local rows=textures.decode(graphics(disc,"Global/GRAPHICS/SHAREDTEXTURES/SharedTextures.ete"))
     for i=0,#rows do shared[rows[i].key]=rows[i] end
     local function donor(ext) return read("game","Knight1",ext) end
+    local cache={}
     return function(actor,i)
         local name,ch=actor[2]..i,actor[2]:upper()
         local function src(ext) return read(disc,name,ext) end
@@ -151,7 +188,10 @@ return function(disc,hash,convert,read,textures,suffixes,graphics)
         local esc=put(read("game","Yogi1","esc"),36,model:sub(cam+1,cam+4))
         local fov=({[46]=0.32,[39]=0.245,[44]=0.235})[actor[1]]
         if fov then esc=put(put(esc,112,pack(">f",fov)),120,pack(">f",1.75*fov)) end
+        local rig=skeleton(model)
+        local key=ch..rig
+        cache[key]=cache[key] or bombSet(ch,rig,hash,read)
         return {emo=model,ema=mats,esc=esc,esh=src("esh"),ete=textures.encode(texturesUsed),
-            ean=animation(src("ean"),donor("ean"),ch,hash,suffixes)}
+            ean=animation(src("ean"),donor("ean"),ch,hash,suffixes,cache[key])}
     end
 end

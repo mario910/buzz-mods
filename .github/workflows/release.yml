@@ -21,11 +21,14 @@ jobs:
           python3 - <<'PY'
           from zipfile import ZipFile
           with ZipFile("dist/CharacterRoster.buzzmod") as mod:
-              assert mod.read("studio/convert.wasm").startswith(b"\0asm")
+              for module in ("convert", "bomb"):
+                  assert mod.read(f"studio/{module}.wasm").startswith(b"\0asm")
               assert not any(n.endswith((".cpp", ".pak", ".bmm")) for n in mod.namelist())
           with ZipFile("dist/BuzzModSDK.zip") as sdk:
               assert sdk.read("mods/character-roster/wasm/convert.cpp")
               assert sdk.read("mods/character-roster/wasm/music.h")
+              assert sdk.read("mods/character-roster/wasm/bomb.cpp")
+              assert sdk.read("mods/character-roster/wasm/buffer.h")
               assert sdk.read("sdk/verify_music.py")
               assert sdk.read("sdk/wasm/buzz.h")
           PY
@@ -34,7 +37,9 @@ jobs:
           python3 - <<'PY'
           from zipfile import ZipFile
           with ZipFile("dist/CharacterRoster.buzzmod") as release, ZipFile("/tmp/roster.buzzmod") as rebuilt:
-              assert release.read("studio/convert.wasm") == rebuilt.read("studio/convert.wasm")
+              for module in ("convert", "bomb"):
+                  name = f"studio/{module}.wasm"
+                  assert release.read(name) == rebuilt.read(name)
           PY
           python3 sdk/buzzmod.py validate mods/character-roster
           python3 sdk/buzzmod.py validate examples/api5-menu
