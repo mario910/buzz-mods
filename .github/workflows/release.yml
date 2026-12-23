@@ -18,6 +18,15 @@ jobs:
       - run: python3 build.py
       - run: |
           python3 sdk/test_sdk.py
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("dist/CharacterRoster.buzzmod") as mod:
+              assert mod.read("studio/convert.wasm").startswith(b"\0asm")
+              assert not any(n.endswith((".cpp", ".pak", ".bmm")) for n in mod.namelist())
+          with ZipFile("dist/BuzzModSDK.zip") as sdk:
+              assert sdk.read("mods/character-roster/wasm/convert.cpp")
+              assert sdk.read("sdk/wasm/buzz.h")
+          PY
           python3 sdk/buzzmod.py validate mods/character-roster
           python3 sdk/buzzmod.py validate examples/api5-menu
           python3 sdk/buzzmod.py validate examples/api5-round

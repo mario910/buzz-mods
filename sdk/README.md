@@ -1,4 +1,26 @@
-# Buzz Mod SDK — API 5
+# Buzz Mod SDK — API 6
+
+## Studio WebAssembly in API 6
+
+Set `apiVersion` to 6 and declare `studio.entry` as in API 5. During the build callback Lua can call `local bytes = Studio.wasm("studio/convert.wasm", input)`. Keep disc access, UI, archive selection and output validation in Lua. The game loads the resulting resource pack and never executes the converter.
+
+Studio runs a fresh WAMR interpreter instance per call. Export only memory and `buzz_run(i32 size) -> i64`. Input begins at byte 1048576. Reserve all space below that for static data and stack. Return the nonzero output offset in the high 32 bits and the byte count in the low 32 bits. Studio copies the result before discarding the instance. Use the SDK helpers `buzz::input()`, `BUZZ_RUN` and `buzz::result(pointer, length)`.
+
+Use freestanding wasm32 without imports, start section, WASI, bulk memory, threads or SIMD. Declare maximum memory up to 64 MiB. Modules are limited to 4 MiB, inputs to 24 MiB and outputs to 32 MiB. Budget for 200 million instructions per invocation and 512 calls per build. The 120 second build deadline is checked between calls and in Lua. This is an in-process interpreter. Install tools from trusted authors.
+
+`Studio.inflateRaw(block)` and `Studio.deflateRaw(block)` operate on a single raw DEFLATE stream during an API 6 build. Use blocks up to 65536 bytes. Store incompressible data verbatim if the compressed representation exceeds the input limit.
+
+### Build from a checkout or unpacked SDK
+
+```sh
+python -m pip install ziglang==0.14.1
+python sdk/buzzmod.py build examples/api6-wasm --out Upper.buzzmod
+python sdk/buzzmod.py build mods/character-roster --out CharacterRoster.buzzmod
+```
+
+Alternatively set BUZZ_ZIG to a Zig 0.14.1 executable. Place each independent C++17 translation unit in wasm/name.cpp. Include buzz.h and use local headers for shared code. The SDK builds studio/name.wasm when packaging. Source files stay in Git and the SDK zip. The release workflow compiles both the example and the roster on each PR and release. End users need only Studio and the built mod.
+
+In Character Roster Expansion, studio/disc.lua orchestrates conversion, studio/textures.lua rebuilds texture pages using studio/materials.lua, wasm/convert.cpp converts geometry and motion, and studio/patch.lua updates both game script archives. The legacy recipe branch lives in studio/main.lua, studio/recipe.lua and studio/scripts.lua.
 
 Use Python 3.10+ and a matching desktop Question Studio. Set BUZZ_STUDIO to the full executable path, or pass --studio. A packaged SDK contains the examples beside this folder. Set the Lua Language Server workspace.library option to the absolute path of sdk/library. Keep guest scripts compatible with Lua 5.1 and Studio tools compatible with Lua 5.4.
 

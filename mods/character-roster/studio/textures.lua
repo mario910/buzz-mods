@@ -49,48 +49,7 @@ local function entries(data,stride)
     end
     return t
 end
-local function textures(source,donor)
-    local tv,qw=entries(read(source),16),entries(read(donor),32)
-    local slots={19,1,2,3,4,5,7,20,12,13,14,15,-1,10,6}
-    local dir,body={},{}
-    local at=512
-    for i,slot in ipairs(slots) do
-        local t=slot==-1 and qw[i-1] or tv[slot]
-        local fmt,data=t.fmt,t.pixels
-        if slot==3 or slot==12 or slot==15 then
-            data=Studio.wasm("studio/convert.wasm","N"..data)
-        end
-        if i==3 or i==11 then
-            local alpha,r,g=255,162,183
-            if i==11 then alpha,r,g=192,109,140 end
-            fmt=string.char(136,3)..fmt:sub(3,8)..pack(">I2I2",4,4)..fmt:sub(13)
-            local colour=(r>>3)<<11 | (g>>2)<<5 | 31
-            data=pack("<BBxxxxxxI2I2I4",alpha,alpha,colour,colour,0):rep(3)
-        end
-        local chunk=pad(pack(">I4I4I4I4I4I4",0x01040100,(#data+127)&~127,1,0,128,#data)..fmt,128,80)..pad(data,128,238)
-        dir[i]=string.rep("\0",20)..pack(">I4I4",qw[i-1].key,at-i*32+8)
-        if i<15 then dir[i]=dir[i]..string.rep("\0",4) end
-        body[i]=chunk
-        at=at+#chunk
-    end
-    return compress(pad(pack(">I4I2I2",65536,15,504)..table.concat(dir),128)..table.concat(body))
-end
-local function portraits(disc,hash)
-    local file="Global/GRAPHICS/BZ3_GUI/ContSel.ete"
-    local tv=entries(read(assert(Studio.read(disc,"GLOBAL.PAK",file))),16)
-    local rows=entries(read(assert(Studio.read("game","GLOBAL.PAK",file))),32)
-    local wanted={}
-    for s in ("CONT_SEL_ASH CONT_SEL_ASH_OFF COSTUME_SEL_ASH COSTUME_SEL_ASH_A COSTUME_SEL_ASH_B COSTUME_SEL_ASH_C"):gmatch("%S+") do
-        wanted[hash("BZ3_GUI_"..s..".GTF")]=true
-    end
-    for i=0,#tv do
-        local v=tv[i]
-        if wanted[v.key] then
-            rows[#rows+1]=v
-            wanted[v.key]=nil
-        end
-    end
-    assert(not next(wanted),"Missing Quiz TV portraits")
+local function encode(rows)
     local count=#rows+1
     local dir,body={},{}
     local size=(count+1)*32-8
@@ -103,6 +62,96 @@ local function portraits(disc,hash)
         body[i+1]=chunk
         at=at+#chunk
     end
-    Studio.write("GLOBAL.PAK",file,compress(pad(pack(">I4I2I2",65536,count,size)..table.concat(dir),128)..table.concat(body)))
+    return compress(pad(pack(">I4I2I2",65536,count,size)..table.concat(dir),128)..table.concat(body))
 end
-return {convert=textures,portraits=portraits}
+local function portraits(disc,hash,actors)
+    local file="Global/GRAPHICS/BZ3_GUI/ContSel.ete"
+    local tv=entries(read(assert(Studio.read(disc,"GLOBAL.PAK",file))),16)
+    local rows=entries(read(assert(Studio.read("game","GLOBAL.PAK",file))),32)
+    local wanted={}
+    for _,actor in ipairs(actors) do
+        for _,id in ipairs({"CONT_SEL_%s","CONT_SEL_%s_OFF","COSTUME_SEL_%s","COSTUME_SEL_%s_A","COSTUME_SEL_%s_B","COSTUME_SEL_%s_C"}) do
+            wanted[hash("BZ3_GUI_"..id:format(actor.portrait:upper())..".GTF")]=true
+        end
+    end
+    for i=0,#tv do
+        local v=tv[i]
+        if wanted[v.key] then
+            rows[#rows+1]=v
+            wanted[v.key]=nil
+        end
+    end
+    assert(not next(wanted),"Missing Quiz TV portraits")
+    Studio.write("GLOBAL.PAK",file,encode(rows))
+end
+local families=Studio.include("studio/materials.lua")
+local function u(s,p) return (unpack(">I4",s,p+1)) end
+local function replace(s,p,n) return s:sub(1,p)..pack(">I4",n)..s:sub(p+5) end
+local function blocks(data,base)
+    local n=unpack(">I2",data,5)
+    assert(n<64)
+    local result={}
+    for i=0,n-1 do
+        local at=u(data,base+4*i)
+        local block=data:sub(at+1,i==n-1 and #data or u(data,base+4*i+4))
+        result[u(block,4)]=block
+    end
+    return result
+end
+local function convert(src,qw,model,hash)
+    local tv,original=entries(read(src("ete")),16),entries(read(qw("ete")),32)
+    local textures,used,rows={},{},{}
+    for i=0,#tv do textures[tv[i].key]=tv[i] end
+    for i=0,#original do textures[original[i].key]=original[i] end
+    local function use(key,normal)
+        if not used[key] then
+            local v=assert(textures[key])
+            if normal and v.fmt:byte()==136 then v.pixels=Studio.wasm("studio/convert.wasm","N"..v.pixels) end
+            rows[used.count or 0]=v
+            used.count=(used.count or 0)+1
+            used[key]=true
+        end
+    end
+    local source=blocks(read(src("ema")),8)
+    local base=read(qw("ema"))
+    local templates=blocks(base,24)
+    local root=u(model,32)
+    local nm=unpack(">I2",model,root+11)
+    assert(nm>0 and nm<=22)
+    local headers,body,flags={},{},{}
+    local at=(24+4*nm+15)&~15
+    for i=0,nm-1 do
+        local key=u(model,root+u(model,root+12)+8*i+4)
+        local block=assert(source[key])
+        local shader=u(block,28)
+        local family=assert(families[shader],("Unknown TV shader %08x"):format(shader))
+        local template=assert(templates[family[2]])
+        local mat=replace(template,4,key)
+        local refs={}
+        for p=0,#block-4,4 do
+            local id=u(block,p)
+            if textures[id] then refs[#refs+1]=id end
+        end
+        for k=3,#family do
+            local offset,role=table.unpack(family[k])
+            local id=refs[role] or u(template,offset)
+            if (family[1]=="cloth" or family[1]=="cloth2" or family[1]=="face") and k==5 then
+                local skin=family[1]=="face"
+                id=hash(skin and "CRE_SKIN_SPEC" or "CRE_CLOTH_SPEC")
+                local alpha=skin and 192 or 255
+                local colour=skin and 0x6c7f or 0xa5bf
+                textures[id]={key=id,fmt=string.char(136,3)..original[0].fmt:sub(3,8)..pack(">I2I2",4,4)..original[0].fmt:sub(13),
+                    pixels=pack("<BBxxxxxxI2I2I4",alpha,alpha,colour,colour,0):rep(3)}
+            end
+            use(id,offset==0x264 or (family[1]=="nodiff" and offset==0x244))
+            mat=replace(mat,offset,id)
+        end
+        flags[i+1]=string.char(family[1]=="pie" and 0 or 1)
+        headers[i+1]=pack(">I4",at)
+        body[i+1]=mat
+        at=at+#mat
+    end
+    local ema=pad(base:sub(1,4)..pack(">I2",nm)..base:sub(7,24)..table.concat(headers),16)..table.concat(body)
+    return encode(rows),ema,table.concat(flags)
+end
+return {convert=convert,portraits=portraits}

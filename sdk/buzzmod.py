@@ -84,16 +84,20 @@ def validate(root):
         if path.is_dir() or key=='README.md':
             continue
         check(path.is_file() and key.lower() not in names and not re.search(r'[:\\]|\.\.',key),key)
-        check(path.suffix.lower() not in ('.iso','.bmm','.buzzmod','.buzzresources','.exe','.dll'),key)
+        check(path.suffix.lower() not in ('.pak','.iso','.bmm','.buzzmod','.buzzresources','.exe','.dll'),key)
         names.add(key.lower())
         files.append((key,path))
     keys = {k for k,_ in files}
     for owner in [data,data.get('studio',{})]:
         if 'entry' in owner:
             check(owner['entry'] in keys,'missing '+owner['entry'])
+    generated={'studio/'+path.stem+'.wasm' for key,path in files if key.startswith('wasm/') and path.suffix=='.cpp'}
     for key,path in files:
         if key.endswith('.lua'):
             content=path.read_text(encoding='utf-8')
+            for module in re.findall(r"""Studio\.wasm\(\s*['"]([^'"]+)['"]""",content):
+                check(data['apiVersion']==6 and 'studio' in data, 'WASM requires API 6 Studio')
+                check(module in generated or module in keys,'missing WASM module '+module)
             for ref in re.findall(r"""(?:Buzz|Studio)\.include\(\s*['"]([^'"]+)['"]""",content):
                 check(ref in keys,'missing include '+ref)
     if any(k.startswith('wasm/') or k.endswith('.wasm') for k in keys):
@@ -112,7 +116,7 @@ def compile_wasm(root, files):
         with tempfile.TemporaryDirectory() as tmp:
             out=Path(tmp)/'module.wasm'
             zig=[os.environ['BUZZ_ZIG']] if os.getenv('BUZZ_ZIG') else [sys.executable,'-m','ziglang']
-            subprocess.run(zig+['cc','-target','wasm32-freestanding','-std=c++17',
+            subprocess.run(zig+['cc','-target','wasm32-freestanding','-mno-bulk-memory','-std=c++17',
                 '-nostdlib','-fno-exceptions','-fno-rtti','-fno-stack-protector','-O2','-g0',
                 '-I',str(Path(__file__).resolve().parent/'wasm'),'-Wl,--no-entry',
                 '-Wl,--initial-memory=67108864','-Wl,--max-memory=67108864',

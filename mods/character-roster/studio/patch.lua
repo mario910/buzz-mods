@@ -64,40 +64,33 @@ local function call(f,g,method,...)
     append(f,#f.code,list)
     f.stack=math.max(f.stack,#args+1)
 end
-local function roster(f)
-    for pc,v in ipairs(f.code) do
-        if v&63==9 and f.const[(v>>23)-255]=="default" then
-            local set=f.code[pc-1]
-            local a,n=(set>>6)&255,set>>23
-            assert(set&63==34 and n==12)
-            f.code[pc-1]=abc(34,a,n+1,1)
-            append(f,pc-1,{load(f,a+n+1,"Character_13")})
-            f.stack=math.max(f.stack,a+n+2)
-            -- Profiles read the last constructor. Keep the two retail lists first.
-            assert(pc==34 and #f.code==56)
-            local code={table.unpack(f.code,1,18)}
-            for i=19,34 do code[#code+1]=i==34 and abc(9,0,256+k(f,"debug"),1) or
-                (i==33 and abc(34,1,12,1) or f.code[i]) end
-            for i=19,35 do code[#code+1]=f.code[i] end
-            code[#code+1]=f.code[#f.code]
-            assert(#code==52)
-            f.code=code
-            return
-        end
-    end
-    error("Unknown character list")
+local function roster(f,actors)
+    assert(#f.code==55 and f.code[33]&63==34 and f.const[(f.code[34]>>23)-255]=="default","Unknown character list")
+    -- Keep stock slots first. Profile restoration reads the final constructor.
+    local code={table.unpack(f.code,1,18)}
+    for i=19,33 do code[#code+1]=f.code[i] end
+    code[34]=abc(9,0,256+k(f,"debug"),1)
+    for i=19,32 do code[#code+1]=f.code[i] end
+    for i,actor in ipairs(actors) do code[#code+1]=load(f,13+i,"Character_"..actor[1]) end
+    code[#code+1]=abc(34,1,12+#actors,1)
+    code[#code+1]=f.code[34]
+    code[#code+1]=f.code[55]
+    f.stack=math.max(f.stack,14+#actors)
+    f.code=code
 end
-local function character(f)
-    local rename={MODEL_VAMPIRE="MODEL_ASH",VAMPIRE="ASH",Vampire="Ash",CharacterName_34="CharacterName_13",
-        VAMPIRE1="ASH1",VAMPIRE2="ASH2",VAMPIRE3="ASH3",RigSpine3="Rig_Spine3"}
+local function character(f,actor)
+    local id,name=actor[1],actor[2]
+    local ch=name:upper()
+    local rename={MODEL_VAMPIRE="MODEL_"..ch,VAMPIRE=ch,Vampire=name,CharacterName_34="CharacterName_"..id,
+        VAMPIRE1=ch.."1",VAMPIRE2=ch.."2",VAMPIRE3=ch.."3",RigSpine3=actor[3],RigHead=actor[4]}
     for i,v in ipairs(f.const) do
-        if v==34 then f.const[i]=13
+        if v==34 then f.const[i]=id
         elseif rename[v] then f.const[i]=rename[v]
-        elseif type(v)=="string" and v:find("^BZ9_GUI_") then f.const[i]=v:gsub("BZ9_GUI_","BZ3_GUI_"):gsub("Vampire","Ash")
+        elseif type(v)=="string" and v:find("^BZ9_GUI_") then f.const[i]=v:gsub("BZ9_GUI_","BZ3_GUI_"):gsub("Vampire",actor.portrait)
         elseif type(v)=="string" and v:find("OVERTHEEDGE") then f.const[i]=v:gsub("VAMPIRE","KNIGHT") end
     end
     assert(f.code[3]&63==2)
-    f.code[3]=abc(2,0,1,0)
+    f.code[3]=abc(2,0,actor[5] and 0 or 1,0)
     for pc,v in ipairs(f.code) do
         if v&63==7 and f.const[(v>>14)+1]=="CD_CS_COSTUMES" then
             local set=f.code[pc-2]
@@ -106,19 +99,19 @@ local function character(f)
             local r=a+4
             local function pair(key,value) return abc(9,r,256+k(f,key),256+k(f,value)) end
             f.code[pc-2]=abc(34,a,4,1)
-            append(f,pc-2,{abc(10,r,0,3),pair("source","ASH4"),
-                pair("selected_portrait","BZ3_GUI_COSTUME_SEL_Ash_C"),pair("pie_material","BZ9_VAMPIRE_ALT02_PIESPLAT_")})
+            append(f,pc-2,{abc(10,r,0,3),pair("source",ch.."4"),
+                pair("selected_portrait","BZ3_GUI_COSTUME_SEL_"..actor.portrait.."_C"),pair("pie_material","BZ9_VAMPIRE_ALT02_PIESPLAT_")})
             f.stack=math.max(f.stack,r+1)
             return
         end
     end
     error("Unknown costume table")
 end
-local function contestants(f)
-    call(f.subs[2],"ResourceManagement","AddEdgeModelMapping","CAMERA_ASH_PIP","CA.PIPASHPARENT")
-    call(f.subs[5],"Contestants","RegisterCharacter","ASH")
+local function contestants(f,ch)
+    call(f.subs[2],"ResourceManagement","AddEdgeModelMapping","CAMERA_"..ch.."_PIP","CA.PIP"..ch.."PARENT")
+    call(f.subs[5],"Contestants","RegisterCharacter",ch)
 end
-local function edge(f)
+local function edge(f,ch)
     local at
     for pc,v in ipairs(f.code) do
         if v&63==9 and f.const[((v>>14)&511)-255]=="NO_ALTERNATIVE_AVAILABLE" then at=pc+1 end
@@ -126,19 +119,39 @@ local function edge(f)
     assert(at)
     for _,suffix in ipairs({"_GUNGED_ANIMATION","_GUNGED_SHADER_ANIM"}) do
         append(f,at,{abc(5,0,0,k(f,"ContestantsEdge")),abc(6,0,0,k(f,"GeneralAnimationExceptions")+256),
-            abc(9,0,k(f,"MODEL_ASH"..suffix)+256,k(f,"NO_ALTERNATIVE_AVAILABLE")+256)})
+            abc(9,0,k(f,"MODEL_"..ch..suffix)+256,k(f,"NO_ALTERNATIVE_AVAILABLE")+256)})
     end
 end
-return function()
+local function apply(actors)
     for _,archive in ipairs({"GLOBALSCRIPTS.PAK","BCES00647_GLOBALSCRIPTS.SDAT"}) do
         local function patch(source,dest,edit)
             local prefix="Global/SCRIPTS/"
             local data=assert(Studio.read("game",archive,prefix..source..".clu"),"Missing "..source)
             Studio.write(archive,prefix..dest..".clu",transform(data,edit))
         end
-        patch("characterlist","characterlist",roster)
-        patch("character_34","character_13",character)
-        patch("quizsupportcode_contestants","quizsupportcode_contestants",contestants)
-        patch("quizsupportcode_contestants_edge","quizsupportcode_contestants_edge",edge)
+        patch("characterlist","characterlist",function(f) roster(f,actors) end)
+        for _,actor in ipairs(actors) do
+            patch("character_34","character_"..actor[1],function(f) character(f,actor) end)
+        end
+        local function each(edit)
+            return function(f)
+                for _,actor in ipairs(actors) do edit(f,actor[2]:upper()) end
+            end
+        end
+        patch("quizsupportcode_contestants","quizsupportcode_contestants",each(contestants))
+        patch("quizsupportcode_contestants_edge","quizsupportcode_contestants_edge",each(edge))
     end
 end
+local function order(bytes)
+    local ids={}
+    transform(bytes,function(f)
+        assert(#f.code>51 and f.code[33]&63==34 and f.code[#f.code-2]&63==34,
+            "Incompatible roster. Choose Replace to start over.")
+        for i=49,#f.code-3 do
+            local name=f.const[(f.code[i]>>14)+1]
+            ids[#ids+1]=assert(tonumber(name:match("^Character_(%d+)$")),"Invalid slot")
+        end
+    end)
+    return ids
+end
+return {apply=apply,order=order,transform=transform}

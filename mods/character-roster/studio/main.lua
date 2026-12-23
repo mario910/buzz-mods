@@ -156,10 +156,10 @@ local function build(inputs)
 end
 return Studio.tools.register {
     sources={
-        {id="recipe",kind="file",label="eftsev • recipe.bmm 1.0"},
+        {id="recipe",kind="file",label="Legacy only (optional) • recipe.bmm 1.0"},
         {id="qtv_eu",kind="disc",label="Quiz TV (BCES00303 / BCES00305)"},
         {id="qtv_us",kind="disc",label="Quiz TV (BCUS98145)"},
-        {id="umq",kind="disc",label="Ultimate Music Quiz (BCES00831)"},
+        {id="umq",kind="disc",label="Ultimate Music Quiz (BCES00831, legacy recipe required)"},
         {id="mode",kind="choice",label="Mode",options="Extend|Replace",default="Extend"},
         {id="selection",kind="text",label="Names (e.g. Stevie,Nerd) • empty = all"}
     },
