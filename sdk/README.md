@@ -1,0 +1,70 @@
+# Buzz Mod SDK — API 5
+
+Use Python 3.10+ and a matching desktop Question Studio. Set BUZZ_STUDIO to the full executable path, or pass --studio. A packaged SDK contains the examples beside this folder. Set the Lua Language Server workspace.library option to the absolute path of sdk/library. Keep guest scripts compatible with Lua 5.1 and Studio tools compatible with Lua 5.4.
+
+```powershell
+$env:BUZZ_STUDIO = 'D:\Buzz\BuzzQuestionStudio.exe'
+python sdk/buzzmod.py init local/my.party --type frontend
+python sdk/buzzmod.py validate local/my.party
+python sdk/buzzmod.py build local/my.party --out local/Party.buzzmod
+python sdk/buzzmod.py test local/my.party
+python sdk/buzzmod.py install local/my.party --runtime D:\Buzz\recompdata\game\runtime
+python sdk/buzzmod.py watch local/my.party --runtime D:\Buzz\recompdata\game\runtime
+```
+
+The other starter types are gameplay and assets. Validate checks paths, IDs and entry points. Test installs into an isolated temporary runtime and asks Studio to discover a tool if present. It does not execute guest code or play the game. Install and watch update the selected runtime. Watch reinstalls changed source files, with activation at the next game launch. Stop watch with Ctrl+C. Build replaces its output file. Keep generated files outside the source directory.
+
+## Studio tools
+
+See examples/api5-questions for a complete importer. A Studio-only manifest has type studio, studio.entry and studio.output set to questions or text. Studio tools stay available without an enabled game component. For an asset provider set type assets and declare resources with an id, positive schema number, optional target title ID and required archive names. The optional target requires the corresponding prepared update. Gameplay, frontend and roundLibrary packages can also declare resources and studio.entry.
+
+```powershell
+python sdk/buzzmod.py resources examples/api5-questions --runtime D:\Buzz\recompdata\game\runtime --input "input=D:\example.tsv" --out D:\sample.buzz.json
+```
+
+Resources installs the tool and exports its output. Install exported .buzzresources separately in Mods. Question tools produce projects, text tools produce .txt files. Scripts return Studio.tools.register with a sources array and build callback. Each field has an id, label and kind. Provide localized captions under translations[locale][id]. Options use a pipe-separated list, and localized display labels use lowercase option IDs. Text, check and choice return strings, with check values 1 or 0. File and disc inputs return opaque handles. Omitted inputs are nil. Discovery runs only on explicit request. Only the build callback has access to selected data.
+
+| Function | Contract |
+|---|---|
+| Studio.include(path) | Load a text module inside studio/ from this package |
+| Studio.file(handle[, digest]) | Read up to 512 MiB, optionally requiring SHA-256 |
+| Studio.read(handle, archive, member) | Read one entry from a selected game ISO or extracted PARAM.SFO, returning nil on failure |
+| Studio.members(handle, archive) | List member names |
+| Studio.write(archive, member, bytes) | Add or replace one member of a supported overlay |
+| Studio.question(text, answers, index, language, topic) | Append four text answers, correct index 1 through 4, one language per project |
+| Studio.print(text) | Append text to a text tool output |
+| Studio.json, Studio.sha1, Studio.inflate | Read a JSON document, compute a hex digest, inflate a Qt length-prefixed zlib block |
+
+Use game for the installed game and previous for your last compatible generation. The game archive allowlist is GLOBAL.PAK, GLOBALSCRIPTS.PAK, CHRSNDnn.PAK and BCES00647 update keys. Localized stock disc archives can be read as inputs. Studio stages sparse ZIPs with a resource contract, inventory and digests. The desktop game merges them against its own disc and update. Missing members in sparse patches mean unchanged. Complete legacy replacements retain their stricter checks.
+
+Build scripts run with a restricted set of Lua libraries, allocation and instruction budgets, and a separate process when launched by the GUI. There is no shell, arbitrary file API, network API or native module loading. Treat installed code and prepared resources as trusted inputs. In particular, guest Lua and replacement game scripts are executable content. Do not distribute proprietary game data.
+
+## Game extensions
+
+API 4 declaration and hook rules still apply. Use frontend.home for a loaded home-menu table. See examples/api5-menu for a tested shortcut. Register an id and label inside this handler and supply either onSelect or a pair of existing 4P and 8P game plans via Buzz.playlists.plan. Registering the same id again updates the existing item. The menu will call your callback outside the registration handler.
+
+* Buzz.players.list returns active one-based seats. Buzz.input.pressed and Buzz.input.edges use a seat and a native button index from 0 through 4. Retain the function returned by edges for each input loop.
+* Buzz.scoring.total and award use the game's own score functions. Buzz.timers.start, update and stop use the native timer. Advance time from the round loop.
+* Buzz.questions.current returns text and answers. Buzz.questions.filter accepts a list and a predicate. Buzz.ui.question, withdraw and result operate on native answer bars and contestant faces.
+* Buzz.settings.get reads a declared menu toggle. Buzz.settings.choice registers options for a declared state key. Buzz.storage.get, set, is and reset persist declared state tokens of up to 60 ASCII letters, digits, dot, underscore or hyphen.
+* Buzz.rounds.start invokes a registered round library. Buzz.scene.draw, Buzz.audio.play, Buzz.animation.play, Buzz.animation.duration and Buzz.host.reaction forward to existing guest services. Their underlying assets, scene resources and retail scripts must be loaded first.
+
+## Simulate and debug trusted local scripts
+
+Install the optional Lua 5.1 runtime with `python -m pip install lupa==2.9`. The simulator executes code with local process access. Only use it with your own trusted code. It stages the mod through Studio in a temporary runtime, runs the generated guest wrapper and supplies fixtures for buttons, seats, timers, scores, menus and calls to guest services. Unknown game functions require more fixtures. Rendered frames, real timing and audio still need a game run.
+
+```powershell
+python sdk/buzzmod.py simulate examples/api5-menu --event frontend.home --players 8
+python sdk/buzzmod.py debug examples/api5-menu --list
+python sdk/buzzmod.py watch examples/api5-menu --event frontend.home
+```
+
+Use --event with the registered event, a hook such as modifyReturn:BuzzPie.points or BuzzStartRound. Supply a JSON object with --context including args, results, buttons, question or answers. Use --expect with a JSON object to check output keys. Lua tables become JSON objects with one-based numeric keys represented as strings. Debug traces generated lines by default. Use --line N to break at a generated line, inspect locals and step with Enter. Press c to continue or q to stop. Watch with --event repeats the simulation on edits in isolation.
+
+For live round iteration, set the game process environment variable BUZZ_DEV_ROUND to the exact installed round library ID before launching. Run watch with --runtime and without --event. Each explicit library request in the game reads the updated rounds.lua into a reusable buffer. Start a new round to pick up the change. The active Lua call, registration metadata, assets, frontend hooks and compiled plans are not replaced in place. Restart after changing those. Remove BUZZ_DEV_ROUND after development.
+
+## Question editor
+
+`python sdk/buzzmod.py edit examples/api5-questions --out timed.buzz.json` opens a Tk editor for the source directory's question.json schema. Select an existing row or create one. Save updates the selected project, including its primary-language translation. Keep the editor and Studio from saving the same project simultaneously. The example uses integer, text and choice fields. It can also edit rows generated by the TSV tool. Multiple-answer rows belong in Studio.
+
+Studio.question accepts a sixth options table with type, fields (a JSON object encoded as a string) and an optional answer mask using bits 1, 2, 4 and 8. The project keeps the custom data under mod_question. The four standard answers and correct index are the portable projection. Custom metadata stays in the project and needs a matching converter for bespoke game semantics. A schema alone does not define a new playable round.

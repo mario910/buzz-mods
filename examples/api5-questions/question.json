@@ -1,0 +1,9 @@
+{
+    "type": "buzz.examples.timed",
+    "language": "pl",
+    "fields": {
+        "seconds": {"label":"Time in seconds","kind":"integer","min":1,"max":60,"default":15},
+        "hint": {"label":"Hint","kind":"text"},
+        "bonus": {"kind":"choice","options":["single","double"],"default":"single"}
+    }
+}

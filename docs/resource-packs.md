@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [First mod](authoring.md) · [Inside Classic Rounds](../mods/classic-rounds/README.md)
 
+For API 5 local conversions, see the [SDK](../sdk/README.md) and [Character Roster](../mods/character-roster). Distribute the converter as a .buzzmod and let players generate a separate .buzzresources with Studio. The sections below cover resources bundled directly with a mod.
+
 Choose the consumer before preparing the files. A `.buzzmod` is a container. Its manifest and the code requesting its data determine what the runtime can use.
 
 | Goal | Format | Activation |

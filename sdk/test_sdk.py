@@ -1,0 +1,52 @@
+import tempfile
+import unittest
+from pathlib import Path
+from zipfile import ZipFile
+from buzzmod import build, init, validate
+from editor import apply, project, save, schema_for
+
+
+class SDKTest(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+
+    def test_build(self):
+        for kind in ('gameplay','frontend','assets'):
+            folder=self.root/kind
+            init(folder,kind)
+            out=self.root/(kind+'.buzzmod')
+            build(folder,out)
+            first=out.read_bytes()
+            build(folder,out)
+            self.assertEqual(out.read_bytes(),first)
+            with ZipFile(out) as z:
+                self.assertIsNone(z.testzip())
+                self.assertIn('manifest.json',z.namelist())
+            (folder/'recipe.bmm').write_bytes(b'local input')
+            with self.assertRaises(ValueError):
+                validate(folder)
+
+    def test_editor(self):
+        schema=schema_for(Path(__file__).resolve().parents[1]/'examples/api5-questions')
+        path=self.root/'test.buzz.json'
+        doc=project(path,schema)
+        fields=['Q','One','Two','Three','Four','B','15','hint','double']
+        apply(schema,doc,{},fields)
+        save(path,doc)
+        doc=project(path,schema)
+        row=doc['questions'][0]
+        self.assertEqual(row['mod_question']['fields']['seconds'],15)
+        self.assertEqual(row['translations']['pl']['correct_index'],1)
+        fields[6]='61'
+        with self.assertRaises(ValueError):
+            apply(schema,doc,row,fields)
+        fields[6]='30'
+        apply(schema,doc,row,fields)
+        self.assertEqual(len(doc['questions']),1)
+        self.assertEqual(row['mod_question']['fields']['seconds'],30)
+
+
+if __name__=='__main__':
+    unittest.main()
