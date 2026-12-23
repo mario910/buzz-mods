@@ -22,7 +22,7 @@ def pack(src, out):
             "choose a new .buzzmod file outside the source tree")
     manifest = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
     require(all(manifest.get(k) for k in ("id", "name", "apiVersion", "version")), "missing manifest fields")
-    if manifest["apiVersion"] == 4:
+    if manifest["apiVersion"] in (4, 5):
         require(not {"event", "events", "hooks"} & manifest.keys(), "declare events and hooks in Lua")
     paths, seen = [], set()
     for path in sorted(src.rglob("*")):
@@ -33,9 +33,11 @@ def pack(src, out):
             continue
         require(path.is_file() and not any(c in name for c in ("..", ":", "\\")) and name.lower() not in seen,
                 f"invalid or ambiguous path: {name}")
-        require(not name.endswith(".buzzmod"), f"nested mod: {name}")
+        require(path.suffix.lower() not in (".buzzmod", ".buzzresources", ".iso", ".bmm"), f"nested mod: {name}")
         seen.add(name.lower())
         paths.append((path, name))
+    if "studio" in manifest:
+        require(manifest["studio"]["entry"] in {name for _, name in paths}, "missing Studio entry")
     if "entry" in manifest:
         require(manifest["entry"] in {name for _, name in paths}, "missing entry")
     out.parent.mkdir(parents=True, exist_ok=True)

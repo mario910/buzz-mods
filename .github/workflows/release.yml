@@ -14,6 +14,12 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 build.py
+      - run: |
+          python3 sdk/test_sdk.py
+          python3 sdk/buzzmod.py validate mods/character-roster
+          python3 sdk/buzzmod.py validate examples/api5-menu
+          python3 sdk/buzzmod.py validate examples/api5-round
+          python3 sdk/buzzmod.py validate examples/api5-questions
       - if: github.event_name == 'push' && github.ref_type == 'tag'
         run: python3 build.py "$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -34,6 +40,6 @@ jobs:
       - run: |
           sha256sum --check SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Buzz Mods $GITHUB_REF_NAME" --generate-notes *.buzzmod catalog.json SHA256SUMS.txt
+            --title "Buzz Mods $GITHUB_REF_NAME" --generate-notes *.buzzmod BuzzModSDK.zip catalog.json SHA256SUMS.txt
         env:
           GH_TOKEN: ${{ github.token }}

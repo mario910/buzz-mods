@@ -1,0 +1,9 @@
+{
+  "id":"buzz.examples.party",
+  "apiVersion":5,
+  "name":"Party shortcuts",
+  "description":"Add a shortcut to the native player selector.",
+  "type":"frontend",
+  "entry":"scripts/main.lua",
+  "version":"1.0.0"
+}

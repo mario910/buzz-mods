@@ -1,0 +1,9 @@
+{
+    "apiVersion": 5,
+    "type": "studio",
+    "id": "buzz.examples.questions",
+    "name": "TSV question importer",
+    "version": "1.0.0",
+    "description": "Choose a TSV file with question, four answers, and correct index (1 to 4).",
+    "studio": {"entry": "studio/main.lua", "output": "questions"}
+}

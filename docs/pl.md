@@ -2,6 +2,16 @@
 
 [Pliki do pobrania](https://github.com/mario910/buzz-mods/releases/latest) · [Tworzenie modów](authoring.md) · [Paczki zasobów](resource-packs.md) · [Formaty Classic Rounds](../mods/classic-rounds/README.md)
 
+## Character Roster Expansion i API 5
+
+Zainstaluj zgodne wersje gry i Question Studio z API 5. W zakładce Mods zainstaluj CharacterRoster.buzzmod. Gra zablokuje włączenie moda, dopóki nie przygotujesz zasobów. Jeśli masz już odpowiedni plik .buzzresources, zainstaluj go w tym samym katalogu gry i włącz mod.
+
+Aby przygotować własną paczkę dla BCES00647, otwórz narzędzie moda w Studio. Wskaż [recipe.bmm w wersji 1.0](../mods/character-roster/README.md) i przynajmniej jedno źródło. Może to być odszyfrowany obraz ISO albo plik PS3_GAME/PARAM.SFO z wypakowanej gry. Opcjonalnie wpisz nazwy postaci oddzielone przecinkiem, np. Ash,Nerd. Zapisz i zainstaluj wynik. Sprawdź listę zaimportowanych postaci, włącz mod i uruchom grę ponownie.
+
+Tryb Extend zachowuje kolejność już dodanych postaci. Jeśli jedna postać wymaga danych z kilku płyt, wskaż je jednocześnie. Jeśli postać zniknie, gra tymczasowo podstawi jedną ze standardowych postaci. Po ponownej instalacji przywróci wybór według identyfikatora. Zmiana imienia profilu lub wybór innej postaci w tym czasie zastępuje zapamiętany wybór.
+
+Dla autorów przygotowaliśmy [SDK i przykłady](../sdk/README.md).
+
 ## Chcę zagrać
 
 Otwórz zakładkę **Mods** w grze, BuzzSetup albo Question Studio. Sprawdź, czy wszystkie programy wskazują ten sam katalog gry. Wybierz mod z oficjalnego katalogu lub zainstaluj pojedynczy plik `.buzzmod` z wydań GitHuba. Nie rozpakowuj go. Mod może uruchamiać skrypty Lua, więc sprawdź jego źródło. Włącz mod i uruchom grę ponownie.

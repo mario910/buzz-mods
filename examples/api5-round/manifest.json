@@ -1,0 +1,11 @@
+{
+  "apiVersion": 5,
+  "id": "buzz.examples.timed",
+  "name": "buzz.examples.timed",
+  "version": "1.0.0",
+  "type": "roundLibrary",
+  "entry": "scripts/main.lua",
+  "provides": [
+    "TimedDemo"
+  ]
+}
