@@ -13,9 +13,34 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - run: python3 -m pip install ziglang==0.14.1
+      - run: python3 sdk/buzzmod.py build examples/api6-wasm --out /tmp/upper.buzzmod
       - run: python3 build.py
       - run: |
           python3 sdk/test_sdk.py
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("dist/CharacterRoster.buzzmod") as mod:
+              for module in ("convert", "bomb"):
+                  assert mod.read(f"studio/{module}.wasm").startswith(b"\0asm")
+              assert not any(n.endswith((".cpp", ".pak", ".bmm")) for n in mod.namelist())
+          with ZipFile("dist/BuzzModSDK.zip") as sdk:
+              assert sdk.read("mods/character-roster/wasm/convert.cpp")
+              assert sdk.read("mods/character-roster/wasm/music.h")
+              assert sdk.read("mods/character-roster/wasm/bomb.cpp")
+              assert sdk.read("mods/character-roster/wasm/buffer.h")
+              assert sdk.read("sdk/verify_music.py")
+              assert sdk.read("sdk/wasm/buzz.h")
+          PY
+          python3 -m zipfile -e dist/BuzzModSDK.zip /tmp/roster-sdk
+          python3 /tmp/roster-sdk/sdk/buzzmod.py build /tmp/roster-sdk/mods/character-roster --out /tmp/roster.buzzmod
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("dist/CharacterRoster.buzzmod") as release, ZipFile("/tmp/roster.buzzmod") as rebuilt:
+              for module in ("convert", "bomb"):
+                  name = f"studio/{module}.wasm"
+                  assert release.read(name) == rebuilt.read(name)
+          PY
           python3 sdk/buzzmod.py validate mods/character-roster
           python3 sdk/buzzmod.py validate examples/api5-menu
           python3 sdk/buzzmod.py validate examples/api5-round

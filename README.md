@@ -4,20 +4,20 @@ Official mods and author tools for [Buzz! Quiz World Recomp](https://github.com/
 
 **[Download mods](https://github.com/mario910/buzz-mods/releases/latest)** · [Instrukcja po polsku](docs/pl.md) · [Write a mod](docs/authoring.md) · [Make a resource pack](docs/resource-packs.md) · [Inside Classic Rounds](mods/classic-rounds/README.md)
 
-**[API 5 SDK](sdk/README.md)** · [Character Roster Expansion](mods/character-roster/README.md) · [Native menu example](examples/api5-menu) · [Studio TSV tool](examples/api5-questions)
+**[API 6 SDK](sdk/README.md)** · [Character Roster Expansion](mods/character-roster/README.md) · [Native menu example](examples/api5-menu) · [Studio TSV tool](examples/api5-questions)
 
-Seven legacy packages still use [API 4](docs/api4.md). Character Roster Expansion and the SDK examples require a desktop API 5 build. Use the same version of Question Studio and the game.
+Seven legacy packages still use [API 4](docs/api4.md). Character Roster Expansion and the WASM example require a desktop API 6 build. Use the same version of Question Studio and the game.
 
 ## Install and play
 
-1. Use matching API 5 desktop builds of the game and Question Studio for the entire catalogue. Open **Mods** in the game, BuzzSetup or Question Studio. Check that they point at the same runtime.
+1. Use matching API 6 desktop builds of the game and Question Studio for the entire catalogue. Open **Mods** in the game, BuzzSetup or Question Studio. Check that they point at the same runtime.
 2. Use the official catalog or download an individual `.buzzmod` below and install it as a file. Leave the archive intact. The GitHub source ZIP contains the whole project and cannot be installed as one mod.
 3. Review the source and dependencies. Lua mods execute scripts, so install only trusted packages. Enable the package, set its options and restart the game.
 4. For Classic Rounds, play a question pack built for those rounds. To add them to your own project, select the appropriate round types in Studio and rebuild the pack. The library provides logic and media. The question pack supplies questions and the game plan.
 
 | Download | What it does | Source |
 | --- | --- | --- |
-| CharacterRoster.buzzmod | Import complete characters from local Quiz TV and Ultimate Music Quiz discs. Requires API 5 and a local resource pack. | [Converter and instructions](mods/character-roster) |
+| CharacterRoster.buzzmod | Import Quiz TV and Ultimate Music Quiz characters directly from disc. Requires API 6 and a local resource pack. | [Converter and instructions](mods/character-roster) |
 | [Classic Rounds](https://github.com/mario910/buzz-mods/releases/latest/download/ClassicRounds.buzzmod) | Nine rounds with animated intros, music, effects and a synthetic host. Toggle commentary in Mods. | [File formats and scripts](mods/classic-rounds/README.md) |
 | [Remember Language](https://github.com/mario910/buzz-mods/releases/latest/download/RememberLanguage.buzzmod) | Remember the selected language, change it in Mods, reset it for one launch or ask at every startup. | [Saved state example](mods/remember-language) |
 | [Skip Buzzer Instructions](https://github.com/mario910/buzz-mods/releases/latest/download/SkipBuzzerInstructions.buzzmod) | Skip the connection guide and two-set warning independently or show them on first use. Disconnected devices retain the normal flow. | [Frontend hooks](mods/skip-buzzer-instructions) |

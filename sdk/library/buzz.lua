@@ -93,3 +93,15 @@ function Studio.print(text) end
 function Studio.json(bytes) end
 function Studio.inflate(bytes) end
 function Studio.sha1(bytes) end
+
+---API 6 build only. Executes a packaged converter in a fresh instance.
+---@param path string
+---@param input string
+---@return string
+function Studio.wasm(path,input) end
+---@param block string
+---@return string
+function Studio.inflateRaw(block) end
+---@param block string
+---@return string
+function Studio.deflateRaw(block) end

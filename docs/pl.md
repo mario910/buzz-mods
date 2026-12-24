@@ -2,13 +2,13 @@
 
 [Pliki do pobrania](https://github.com/mario910/buzz-mods/releases/latest) · [Tworzenie modów](authoring.md) · [Paczki zasobów](resource-packs.md) · [Formaty Classic Rounds](../mods/classic-rounds/README.md)
 
-## Character Roster Expansion i API 5
+## Character Roster Expansion i API 6
 
-Zainstaluj zgodne wersje gry i Question Studio z API 5. W zakładce Mods zainstaluj CharacterRoster.buzzmod. Gra zablokuje włączenie moda, dopóki nie przygotujesz zasobów. Jeśli masz już odpowiedni plik .buzzresources, zainstaluj go w tym samym katalogu gry i włącz mod.
+Zainstaluj zgodne wersje gry i Question Studio z API 6. W zakładce Mods zainstaluj CharacterRoster.buzzmod. Gra zablokuje włączenie moda, dopóki nie przygotujesz zasobów. Jeśli masz już odpowiedni plik .buzzresources, zainstaluj go w tym samym katalogu gry i włącz mod.
 
-Aby przygotować własną paczkę dla BCES00647, otwórz narzędzie moda w Studio. Wskaż [recipe.bmm w wersji 1.0](../mods/character-roster/README.md) i przynajmniej jedno źródło. Może to być odszyfrowany obraz ISO albo plik PS3_GAME/PARAM.SFO z wypakowanej gry. Opcjonalnie wpisz nazwy postaci oddzielone przecinkiem, np. Ash,Nerd. Zapisz i zainstaluj wynik. Sprawdź listę zaimportowanych postaci, włącz mod i uruchom grę ponownie.
+Aby przygotować własną paczkę dla BCES00647, otwórz narzędzie moda w Studio. Wskaż Quiz TV, Ultimate Music Quiz lub obie gry. Może to być odszyfrowany obraz ISO albo plik PS3_GAME/PARAM.SFO z wypakowanej gry. Opcjonalnie wpisz nazwy postaci oddzielone przecinkiem, np. Ash,Nerd. Zapisz i zainstaluj wynik. Sprawdź listę zaimportowanych postaci, włącz mod i uruchom grę ponownie.
 
-Tryb Extend zachowuje kolejność już dodanych postaci. Jeśli jedna postać wymaga danych z kilku płyt, wskaż je jednocześnie. Jeśli postać zniknie, gra tymczasowo podstawi jedną ze standardowych postaci. Po ponownej instalacji przywróci wybór według identyfikatora. Zmiana imienia profilu lub wybór innej postaci w tym czasie zastępuje zapamiętany wybór.
+Tryb Extend zachowuje kolejność już dodanych postaci. Aby dodać postacie z drugiej gry, wystarczy wskazać jej płytę. Tryb Replace tworzy listę od nowa. Zgodność zależy od zawartości archiwów. Jeśli brakuje nagrań w języku gry, mod użyje dostępnego głosu z płyty. Jeśli postać zniknie, gra tymczasowo podstawi jedną ze standardowych postaci. Po ponownej instalacji przywróci wybór według identyfikatora. Zmiana imienia profilu lub wybór innej postaci w tym czasie zastępuje zapamiętany wybór.
 
 Dla autorów przygotowaliśmy [SDK i przykłady](../sdk/README.md).
 

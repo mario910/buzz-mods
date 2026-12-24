@@ -29,6 +29,21 @@ class SDKTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate(folder)
 
+    def test_wasm_contract(self):
+        import shutil
+        folder=self.root/'example'
+        shutil.copytree(Path(__file__).resolve().parents[1]/'examples/api6-wasm', folder)
+        validate(folder)
+        manifest=folder/'manifest.json'
+        data=json.loads(manifest.read_text())
+        manifest.write_text(json.dumps({**data,'apiVersion':5}))
+        with self.assertRaisesRegex(ValueError,'API 6'):
+            validate(folder)
+        manifest.write_text(json.dumps(data))
+        (folder/'wasm/upper.cpp').unlink()
+        with self.assertRaisesRegex(ValueError,'missing WASM'):
+            validate(folder)
+
     def test_resource_contract(self):
         folder=self.root/'local.resources'
         init(folder,'assets')
