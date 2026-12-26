@@ -167,4 +167,4 @@ local function convert(src,qw,model,hash)
     local ema=pad(base:sub(1,4)..pack(">I2",nm)..base:sub(7,24)..table.concat(headers),16)..table.concat(body)
     return encode(rows),ema,table.concat(flags)
 end
-return {convert=convert,portraits=portraits,decode=decode,encode=encode}
+return {preview=function(data,stride) return entries(read(data),stride) end,convert=convert,portraits=portraits,decode=decode,encode=encode}

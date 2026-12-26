@@ -3,9 +3,9 @@
 Adapted from [eftsev’s Character Roster Expansion](https://github.com/eftsev/BuzzQWMods/tree/2bbb82b795f5622ee84fc0000ba779e8ac5186cd/Character%20Roster%20Expansion), MIT, copyright 2026 eftsev. All game data stays local.
 
 1. Prepare Quiz World BCES00647 with its plaintext update. Undo any in-place roster patches. Install CharacterRoster.buzzmod and open its tool in Question Studio.
-2. Select Quiz TV, The Ultimate Music Quiz or both. Use a readable ISO or the extracted PS3_GAME/PARAM.SFO with USRDIR/GAME beside it. When both Quiz TV inputs are set, the first takes priority.
-3. Enter comma-separated names such as `RobotSuit,General`, or leave the selection empty for all available characters. Extend keeps the installed order and copies unselected characters from your current resource pack. To add the other game later you only need that game's disc. Replace rebuilds the list from scratch. Back up your pack before replacing it.
-4. Save the .buzzresources file, install it in the same runtime, enable the provider and restart the game. Existing profiles resolve added characters by ID on BCES00647. Removing the pack temporarily substitutes a stock character. Selecting another character or changing the profile name can replace that preference.
+2. Choose **Add ISO**. One disc is enough. Select one or more Quiz TV or Ultimate Music Quiz ISOs, or an extracted `PS3_GAME/PARAM.SFO` with `USRDIR/GAME` beside it. Studio identifies the disc from its metadata. When both Quiz TV regions are supplied the EU input takes priority.
+3. Click the portraits to select characters. Missing discs are optional. **Extend** keeps the installed order and copies unchanged characters from the current pack. **Replace** keeps only the selection. Older API 6 builds and the CLI accept comma-separated names such as `RobotSuit,General`, with an empty selection meaning all.
+4. Choose **Install** to build and install locally, or **Save as** to export a portable `.buzzresources` file. Studio enables the mod on first resource installation. Subsequent imports preserve your on/off setting. Restart the game. The progress percentage counts conversion steps including costumes, speech and packaging. Existing profiles resolve added characters by ID on BCES00647. Removing the pack temporarily substitutes a stock character. Selecting another character or changing the profile name can replace that preference.
 
 | Tested source | Characters | Outfits |
 |---|---|---|

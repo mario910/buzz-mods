@@ -13,6 +13,16 @@ class SDKTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
 
+    def test_menu_text_limit(self):
+        folder = self.root / 'assets'
+        init(folder, 'assets')
+        path = folder / 'manifest.json'
+        data = json.loads(path.read_text())
+        data['translations'] = {'pl': {'hint': 'a' * 119 + '😀'}}
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'pl.hint'):
+            validate(folder)
+
     def test_build(self):
         for kind in ('gameplay','frontend','assets'):
             folder=self.root/kind
