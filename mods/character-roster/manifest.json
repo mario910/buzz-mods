@@ -1,7 +1,7 @@
 {
   "id": "eftsev.character-roster",
   "apiVersion": 6,
-  "version": "3.1.0",
+  "version": "3.2.0",
   "name": "Character Roster Expansion",
   "description": "Import characters from Quiz TV or Ultimate Music Quiz.",
   "author": "eftsev",
@@ -12,11 +12,10 @@
   "resources": {
     "id": "cast",
     "schema": 1,
-    "target": "BCES00647",
+    "target": "quizworld",
     "required": [
       "GLOBAL.PAK",
-      "GLOBALSCRIPTS.PAK",
-      "BCES00647_GLOBALSCRIPTS.SDAT"
+      "GLOBALSCRIPTS.PAK"
     ]
   },
   "translations": {

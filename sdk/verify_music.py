@@ -4,6 +4,7 @@ import struct
 import sys
 import zlib
 from io import BytesIO
+from buzzmod import roster_archives
 from zipfile import ZipFile
 
 
@@ -97,17 +98,18 @@ def verify(path):
                 for i in range(1, 4):
                     check_costume(models, actor, i)
                 print(actor, "3 costumes")
-        for scripts in ("GLOBALSCRIPTS.PAK", "BCES00647_GLOBALSCRIPTS.SDAT"):
+        scripts_list, speech = roster_archives(pack)
+        for scripts in scripts_list:
             with archive(scripts) as z:
                 assert b"MODEL_ROBOTSUIT" in z.read("Global/SCRIPTS/character_46.clu")
                 roster = z.read("Global/SCRIPTS/characterlist.clu")
                 for uid in (34, 36, 39, 44, 46):
                     assert f"Character_{uid}".encode() in roster
         with archive("CHRSND46.PAK") as bank:
-            for lang in ("POL", "CZE", "CRO", "GRC", "RUS"):
-                with archive(f"BCES00647_{lang}.EDAT") as z:
+            for lang, comments, speech_file in speech:
+                with archive(comments) as z:
                     text = z.read(lang + "/COMMENTARY/comments.dat")
-                with archive(f"BCES00647_{lang}SCRIPTS.SDAT") as z:
+                with archive(speech_file) as z:
                     code = z.read(lang + "/SCRIPTS/speechinfo.clu")
                 entries = re.findall(rb"\n80(\d{5}26),46,\[", text)
                 assert {b"2408026", b"2412726", b"2492526", b"2492626"} <= set(entries)

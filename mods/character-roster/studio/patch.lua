@@ -125,7 +125,9 @@ local function edge(f,ch)
     end
 end
 local function apply(actors)
-    for _,archive in ipairs({"GLOBALSCRIPTS.PAK","BCES00647_GLOBALSCRIPTS.SDAT"}) do
+    local archives={"GLOBALSCRIPTS.PAK"}
+    if Studio.game.updated then archives[2]=Studio.game.title.."_GLOBALSCRIPTS.SDAT" end
+    for _,archive in ipairs(archives) do
         local function patch(source,dest,edit)
             local prefix="Global/SCRIPTS/"
             local data=assert(Studio.read("game",archive,prefix..source..".clu"),"Missing "..source)

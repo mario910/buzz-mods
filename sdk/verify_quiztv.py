@@ -2,6 +2,7 @@
 from pathlib import Path
 import zipfile,re
 from io import BytesIO
+from buzzmod import roster_archives
 import sys
 pack=zipfile.ZipFile(sys.argv[1])
 def archive(name):
@@ -13,9 +14,9 @@ for actor in 'Stevie Nerd Pelvis ActionGirl Gina Ash Napoleon Sakura CaveGirl'.s
    key=f'Global/GRAPHICS/BZ3_CONTESTANTS/BZ3_{actor.upper()}/{actor}{i}.{ext}'
    assert models.read(key),key
 cast=[5,2,3,8,12,13,18,25,35]
-for lang in ['POL','CZE','CRO','GRC','RUS']:
- text=archive(f'BCES00647_{lang}.EDAT').read(lang+'/COMMENTARY/comments.dat')
- code=archive(f'BCES00647_{lang}SCRIPTS.SDAT').read(lang+'/SCRIPTS/speechinfo.clu')
+for lang, comments, speech_file in roster_archives(pack)[1]:
+ text=archive(comments).read(lang+'/COMMENTARY/comments.dat')
+ code=archive(speech_file).read(lang+'/SCRIPTS/speechinfo.clu')
  count=0
  for uid in cast:
   files=archive(f'CHRSND{uid:02}.PAK').namelist()
