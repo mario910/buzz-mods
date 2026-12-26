@@ -7,7 +7,8 @@
   "author": "eftsev",
   "type": "assets",
   "studio": {
-    "entry": "studio/main.lua"
+    "entry": "studio/main.lua",
+    "retarget": true
   },
   "resources": {
     "id": "cast",

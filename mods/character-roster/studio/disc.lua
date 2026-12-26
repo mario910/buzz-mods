@@ -147,7 +147,7 @@ local function voice(disc,actor)
 end
 return function(inputs,preview)
     local tv=inputs.qtv_eu or inputs.qtv_us
-    assert(preview or tv or inputs.umq,"Select Quiz TV or Ultimate Music Quiz")
+    assert(preview or Studio.retarget or tv or inputs.umq,"Select Quiz TV or Ultimate Music Quiz")
     local wanted={}
     for name in (inputs.selection or ""):lower():gmatch("[^, ]+") do wanted[name]=true end
     local all=not next(wanted)
@@ -193,6 +193,7 @@ return function(inputs,preview)
             add(actor,source)
         end
     end
+    assert(#actors>0,"No compatible characters in this pack")
     assert(not next(wanted),"Missing source disc or unknown character: "..tostring(next(wanted)))
     local done,total=0,3
     for _,actor in ipairs(actors) do total=total+(actor.music and 3 or 4) end

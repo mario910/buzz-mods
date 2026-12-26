@@ -116,3 +116,7 @@ Preview runs in a separate worker on open and when sources change. It receives o
 Provide translations for hint, addiso, clear, all, none, selected, installed, needdisc and unsupported. Choice options use lowercase option keys and optional keys suffixed with _help. See the character-roster manifest.
 
 During build, guard `if Studio.progress then Studio.progress(label, done, total) end` for older clients. Report completed work in 0..total with a positive total up to 100000. The worker accepts up to 4096 events on stderr. JSON results stay on stdout. Studio installs from temporary storage or exports the file on request.
+
+### Cross-edition resource import
+
+For a `quizworld` resource target, set `studio.retarget` to true to opt in. When another edition's pack matches the installed provider and schema, Studio verifies it and runs the installed build callback with default inputs and `Studio.retarget` set to true. Read the incoming files via `previous`, rebuild against `Studio.game` and fail if required data is missing. The converted pack must pass the destination checks before activation. Only use this option if the tool can rebuild without additional input files.
