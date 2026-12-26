@@ -54,6 +54,11 @@ def validate(root):
     check(re.fullmatch(r'\d+\.\d+\.\d+', data['version']), 'use major.minor.patch')
     check(type(data['apiVersion']) is int and data['apiVersion'] in range(1,7), 'unsupported API')
     check(data['name'].strip(), 'empty name')
+    for locale, labels in data.get('translations', {}).items():
+        for key, value in labels.items():
+            # Match QString::size() in Studio's menu publisher.
+            check(isinstance(value, str) and len(value.encode('utf-16-le')) <= 240
+                  and not any(c in value for c in '\r\n\t'), f'invalid menu text {locale}.{key}')
     if data['apiVersion'] >= 4:
         check(not {'hooks','event','events'}.intersection(data), 'register events and hooks in Lua')
     if data['apiVersion'] >= 5:

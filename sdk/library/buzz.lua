@@ -105,3 +105,17 @@ function Studio.inflateRaw(block) end
 ---@param block string
 ---@return string
 function Studio.deflateRaw(block) end
+
+---Optional API 6 preview. Emit one selectable item with local preview pixels.
+---@param id string
+---@param available boolean
+---@param installed boolean
+---@param rgba? string 64x64 RGBA8
+---@param sourceLabel? string
+function Studio.item(id,available,installed,rgba,sourceLabel) end
+
+---Optional API 6 build progress. Check for this function on older hosts.
+---@param label string
+---@param done integer
+---@param total integer
+function Studio.progress(label,done,total) end
