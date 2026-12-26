@@ -18,13 +18,16 @@ Quiz World supplies definitions and voices for Razor, Vampire, Ballerina and Gen
 
 The mod builds seven Pass the Bomb body animations and six matching prop tracks per outfit from the local Quiz World disc. It uses Gran for Ballerina, Razor and Vampire, Quizman for General and Wrestler for RobotSuit. The converter adapts the arm reach to each character, keeps the transfer frames fixed and starts the catch prop 17 frames into the body movement. Regenerate existing resource packs to get the new animations. Some taunts also use another take. Quiz TV uses substitutes for some Over the Edge clips. Effects and character materials can differ from the original games.
 
-## CLI
+## Using a released package
+
+Question Studio runs the bundled Lua and WebAssembly converter locally. You can install the released mod, preview characters and build resources without Python, Zig or a voice toolkit. The Python commands below are optional SDK tools for developers.
+
+## Developer CLI
 
 ```powershell
 $rt = 'D:\Buzz\recompdata\game\runtime'
 python sdk/buzzmod.py resources mods/character-roster --runtime $rt --input 'umq=D:\MusicQuiz.iso' --out D:\Cast.buzzresources
 BuzzQuestionStudio.exe --mods install --runtime $rt --file D:\Cast.buzzresources
-BuzzQuestionStudio.exe --mods enable --runtime $rt --id eftsev.character-roster
 ```
 
 For a full nine-character import run `python sdk/verify_quiztv.py D:\Cast.buzzresources` to check model files and speech references across all five target locales. The two missing mood variants reuse the source reaction for 24127.
