@@ -145,9 +145,9 @@ local function voice(disc,actor)
         end
     end
 end
-return function(inputs)
+return function(inputs,preview)
     local tv=inputs.qtv_eu or inputs.qtv_us
-    assert(tv or inputs.umq,"Select Quiz TV or Ultimate Music Quiz")
+    assert(preview or tv or inputs.umq,"Select Quiz TV or Ultimate Music Quiz")
     local wanted={}
     for name in (inputs.selection or ""):lower():gmatch("[^, ]+") do wanted[name]=true end
     local all=not next(wanted)
@@ -161,13 +161,28 @@ return function(inputs)
         end
         actor.source=source
     end
-    if Studio.hasPrevious and inputs.mode~="Replace" then
+    if Studio.hasPrevious and (preview or inputs.mode~="Replace") then
         local previous=assert(Studio.read("previous","GLOBALSCRIPTS.PAK","Global/SCRIPTS/characterlist.clu"))
         local byId={}
         for _,actor in ipairs(cast) do byId[actor[1]]=actor end
         for _,id in ipairs(patch.order(previous)) do
             add(assert(byId[id],"Unsupported installed roster. Use Replace to reset."),"previous")
         end
+    end
+    if preview then
+        local portrait=Studio.include("studio/portrait.lua")
+        for _,actor in ipairs(cast) do
+            local source=tv
+            if actor.music then source=inputs.umq end
+            local installed=actor.source=="previous"
+            local disc=source or actor.source
+            local icon
+            if disc then
+                icon=portrait(disc,actor,hash,graphics,textures)
+            end
+            Studio.item(actor[2],source~=nil,installed,icon,actor.music and "Ultimate Music Quiz" or "Quiz TV")
+        end
+        return
     end
     for _,actor in ipairs(cast) do
         local key=actor[2]:lower()
@@ -179,12 +194,17 @@ return function(inputs)
         end
     end
     assert(not next(wanted),"Missing source disc or unknown character: "..tostring(next(wanted)))
+    local done,total=0,3
+    for _,actor in ipairs(actors) do total=total+(actor.music and 3 or 4) end
+    if Studio.progress then Studio.progress("GLOBAL.PAK",done,total) end
     patch.apply(actors)
     textures.portraits(hash,actors,graphics)
     local music
     local speakers={}
     for _,actor in ipairs(actors) do
         local function build(i)
+            done=done+1
+            if Studio.progress then Studio.progress(actor[2],done,total) end
             if actor.source=="previous" then
                 local data={}
                 for _,ext in ipairs({"emo","ean","ema","ete","esh","esc"}) do
@@ -202,6 +222,8 @@ return function(inputs)
             speakers[#speakers+1]=actor
         end
     end
+    if Studio.progress then Studio.progress("CHRSND",done+1,total) end
     if #speakers>0 then Studio.include("studio/speech.lua")(patch.transform,speakers,languages) end
+    if Studio.progress then Studio.progress(".buzzresources",done+2,total) end
     return table.concat(labels,", ")
 end
