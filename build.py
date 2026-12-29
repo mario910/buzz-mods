@@ -1,11 +1,12 @@
 """Build reproducible, uncompressed .buzzmod files for Question Studio."""
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
 import re
 import sys
 import zipfile
-from sdk.buzzmod import build as sdk_build
+from sdk.buzzmod import build as sdk_build, validate
 
 LOCALES = set("en pl de fr it es nl pt pt-BR sv da no fi ru cs el hr hu tr uk ja ko zh".split())
 PACKAGES = {
@@ -20,29 +21,65 @@ PACKAGES = {
 }
 
 
+def check_translations(folder, data):
+    translations = data["translations"]
+    if set(translations) != LOCALES:
+        raise ValueError(f"{folder}: locale mismatch {sorted(LOCALES ^ set(translations))}")
+    keys = {"name", "description"}
+    for group in ("state", "menu"):
+        keys.update(item["id"] for item in data.get(group, []) if item.get("label"))
+    if folder == "character-roster":
+        keys.update("prepare selection mode hint addiso clear all none selected installed needdisc "
+                    "unsupported extend replace extend_help replace_help".split())
+    if data["apiVersion"] >= 5:
+        keys.update(translations["en"])
+    placeholders = re.compile(r"%L?(?:[0-9]+|n)|%[sd]|[{][a-zA-Z0-9_]+[}]")
+    for code, labels in translations.items():
+        if set(labels) != keys:
+            raise ValueError(f"{folder}/{code}: label mismatch {sorted(keys ^ set(labels))}")
+        for key, value in labels.items():
+            if not value.strip() or not value.isprintable() or len(value.encode("utf-16-le")) > 240:
+                raise ValueError(f"{folder}/{code}/{key}: invalid translation")
+            if Counter(placeholders.findall(value)) != Counter(placeholders.findall(translations["en"][key])):
+                raise ValueError(f"{folder}/{code}/{key}: placeholder mismatch")
+
+
+def check_voices(folder):
+    expected = {(lang, n) for lang in LOCALES | {"en-AU", "en-IE", "en-US"} for n in range(1, 26)}
+    cursor = 0
+    for line in (folder / "clips.tsv").read_text(encoding="utf-8").splitlines():
+        lang, number, offset, size, title = line.split("\t")
+        key = (lang, int(number))
+        if key not in expected or (key[1] <= 9 and not title.strip()):
+            raise ValueError(f"Unexpected, repeated or untitled voice clip {key}")
+        expected.remove(key)
+        if int(offset) != cursor or int(size) <= 0:
+            raise ValueError(f"Invalid voice range for {key}")
+        cursor += int(size)
+    if expected or cursor != (folder / "rounds.adpcm").stat().st_size:
+        raise ValueError(f"Incomplete voice bank, missing clips {sorted(expected)}")
+
+
 def build(tag):
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
         raise ValueError("Expected vMAJOR.MINOR.PATCH")
     out = Path("dist")
     out.mkdir(exist_ok=True)
     records, checksums, ids = [], [], set()
+    discovered = {p.parent.name for p in Path("mods").glob("*/manifest.json")}
+    if discovered != set(PACKAGES):
+        raise ValueError(f"Unregistered or missing mods: {discovered ^ set(PACKAGES)}")
+    check_voices(Path("mods/classic-rounds"))
     for folder, filename in PACKAGES.items():
         src = Path("mods", folder)
-        data = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
+        data, _ = validate(src)
         entry = data.get("entry") or data["studio"]["entry"]
         if data["id"] in ids or data["apiVersion"] not in (4, 5, 6) or not (src / entry).is_file():
             raise ValueError(folder)
         if {"event", "events", "hooks"} & data.keys():
             raise ValueError(f"{folder}: declare events and hooks in Lua")
         ids.add(data["id"])
-        keys = {"name", "description"}
-        for group in ("state", "menu"):
-            keys.update(item["id"] for item in data.get(group, []) if item.get("label"))
-        if set(data["translations"]) != LOCALES:
-            raise ValueError(f"{folder}: missing languages")
-        for code, labels in data["translations"].items():
-            if (set(labels) != keys if data["apiVersion"] == 4 else not keys.issubset(labels)) or any(not 0 < len(s) <= 120 or not s.isprintable() for s in labels.values()):
-                raise ValueError(f"{folder}: invalid translation for {code}")
+        check_translations(folder, data)
         dest = out / filename
         if data["apiVersion"] == 6:
             sdk_build(src, dest)
