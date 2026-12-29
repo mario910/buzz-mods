@@ -83,11 +83,14 @@ return function(transform,actors,languages)
             Studio.write(archive,path,edit(assert(Studio.read("game",archive,path),"Missing "..path)))
         end
         local items={}
-        update("BCES00647_"..lang..".EDAT","COMMENTARY/comments.dat",function(text)
+        local prefix=Studio.game.title.."_"..lang
+        local commentsFile=Studio.game.updated and prefix..".EDAT" or lang..".PAK"
+        local scriptsFile=Studio.game.updated and prefix.."SCRIPTS.SDAT" or lang.."SCRIPTS.PAK"
+        update(commentsFile,"COMMENTARY/comments.dat",function(text)
             return comments(text,lang,actors,items)
         end)
         assert(#items>0,"No compatible voice lines in "..lang)
-        update("BCES00647_"..lang.."SCRIPTS.SDAT","SCRIPTS/speechinfo.clu",function(bytes)
+        update(scriptsFile,"SCRIPTS/speechinfo.clu",function(bytes)
             return transform(bytes,function(f) speech(f.subs[1],items) end)
         end)
     end

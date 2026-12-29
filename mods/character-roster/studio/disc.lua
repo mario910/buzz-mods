@@ -105,7 +105,7 @@ local function save(actor,i,data)
         Studio.write("GLOBAL.PAK","Global/GRAPHICS/BZ3_CONTESTANTS/BZ3_"..ch.."/"..actor[2]..i.."."..ext,bytes)
     end
 end
-local languages={"POL","CZE","CRO","GRC","RUS"}
+local languages=Studio.game and Studio.game.languages
 local function voice(disc,actor)
     local bank=("CHRSND%02d.PAK"):format(actor[1])
     local samples={}
@@ -122,7 +122,7 @@ local function voice(disc,actor)
     table.sort(available)
     actor.takes={}
     for _,lang in ipairs(languages) do
-        local files=samples[lang] or samples.POL or samples.USA or samples.ENG or samples.GBR or samples.INE or samples[available[1]]
+        local files=samples[lang] or samples.INE or samples.GBR or samples.ENG or samples.USA or samples.POL or samples[available[1]]
         local takes={}
         actor.takes[lang]=takes
         local function save(suffix,bytes)
@@ -147,7 +147,7 @@ local function voice(disc,actor)
 end
 return function(inputs,preview)
     local tv=inputs.qtv_eu or inputs.qtv_us
-    assert(preview or tv or inputs.umq,"Select Quiz TV or Ultimate Music Quiz")
+    assert(preview or Studio.retarget or tv or inputs.umq,"Select Quiz TV or Ultimate Music Quiz")
     local wanted={}
     for name in (inputs.selection or ""):lower():gmatch("[^, ]+") do wanted[name]=true end
     local all=not next(wanted)
@@ -193,10 +193,12 @@ return function(inputs,preview)
             add(actor,source)
         end
     end
+    assert(#actors>0,"No compatible characters in this pack")
     assert(not next(wanted),"Missing source disc or unknown character: "..tostring(next(wanted)))
     local done,total=0,3
     for _,actor in ipairs(actors) do total=total+(actor.music and 3 or 4) end
     if Studio.progress then Studio.progress("GLOBAL.PAK",done,total) end
+    assert(languages,"Select a prepared Quiz World installation in an up-to-date Question Studio")
     patch.apply(actors)
     textures.portraits(hash,actors,graphics)
     local music

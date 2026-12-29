@@ -16,6 +16,42 @@ ID = re.compile(r"[a-z][a-z0-9_-]*(?:[.][a-z0-9_-]+)*")
 ENTRY = 'scripts/main.lua'
 
 
+EDITIONS = {
+    'BCES00647': 'CRO CZE GRC POL RUS'.split(),
+    'BCES00644': 'DEU FRA INE ITA NLD'.split(),
+    'BCES00645': 'ESP INE PRT'.split(),
+    'BCES00440': 'AUS GBR INE'.split(),
+    'BCES00646': 'DNK FIN INE NOR SWE'.split(),
+    'BCUS98209': ['USA'],
+}
+
+
+def resource_archive(key):
+    if re.fullmatch(r'(?:GLOBAL(?:SCRIPTS)?|CHRSND[0-9]{2})[.]PAK', key):
+        return True
+    for title, languages in EDITIONS.items():
+        if key == title + '_GLOBALSCRIPTS.SDAT':
+            return True
+        for lang in languages:
+            if key in (lang + '.PAK', lang + 'SCRIPTS.PAK', title + '_' + lang + '.EDAT',
+                       title + '_' + lang + 'SCRIPTS.SDAT'):
+                return True
+    return False
+
+
+def roster_archives(pack):
+    target = json.loads(pack.read('resources.json'))['contract'].split()[2]
+    title = target.removesuffix('-disc')
+    updated = title == target
+    scripts = ['GLOBALSCRIPTS.PAK']
+    if updated:
+        scripts.append(title + '_GLOBALSCRIPTS.SDAT')
+    speech = [(lang, title + '_' + lang + '.EDAT', title + '_' + lang + 'SCRIPTS.SDAT')
+              if updated else (lang, lang + '.PAK', lang + 'SCRIPTS.PAK')
+              for lang in EDITIONS[title]]
+    return scripts, speech
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -76,11 +112,9 @@ def validate(root):
             check(isinstance(spec,dict) and type(spec.get('schema')) is int and spec['schema']>0
                   and ID.fullmatch(spec.get('id','')) and len(spec['id'])<=60 and spec['id']!='packs',
                   'invalid resource contract')
-            check(re.fullmatch(r'any|[A-Z]{4}[0-9]{5}',spec.get('target','any')), 'invalid target')
+            check(re.fullmatch(r'any|quizworld|[A-Z]{4}[0-9]{5}',spec.get('target','any')), 'invalid target')
             required=spec.get('required',[])
-            check(isinstance(required,list) and all(re.fullmatch(
-                r'(?:GLOBAL(?:SCRIPTS)?|CHRSND[0-9]{2})\.PAK|BCES00647_(?:GLOBALSCRIPTS\.SDAT|(?:POL|CRO|CZE|GRC|RUS)(?:\.EDAT|SCRIPTS\.SDAT))',
-                key) for key in required), 'invalid required archives')
+            check(isinstance(required,list) and all(resource_archive(key) for key in required), 'invalid required archives')
     names, files = set(), []
     for path in sorted(root.rglob('*')):
         key = path.relative_to(root).as_posix()

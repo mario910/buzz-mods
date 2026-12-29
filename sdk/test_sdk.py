@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
-from buzzmod import build, init, validate
+from buzzmod import EDITIONS, build, init, validate, resource_archive
 from editor import apply, project, save, schema_for
 
 
@@ -12,6 +12,16 @@ class SDKTest(unittest.TestCase):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name)
+
+    def test_regional_archives(self):
+        self.assertEqual(len(EDITIONS), 6)
+        for title, languages in EDITIONS.items():
+            self.assertTrue(resource_archive(title + '_GLOBALSCRIPTS.SDAT'))
+            for lang in languages:
+                self.assertTrue(resource_archive(lang + '.PAK'))
+                self.assertTrue(resource_archive(title + '_' + lang + 'SCRIPTS.SDAT'))
+        for invalid in ('BCUS98209_POL.EDAT', 'BCES00647_USA.EDAT', '../POL.PAK', 'XYZ.PAK'):
+            self.assertFalse(resource_archive(invalid))
 
     def test_menu_text_limit(self):
         folder = self.root / 'assets'
