@@ -18,6 +18,7 @@ jobs:
       - run: python3 build.py
       - run: |
           python3 sdk/test_sdk.py
+          python3 -m unittest discover -s tests -v
           python3 - <<'PY'
           from zipfile import ZipFile
           with ZipFile("dist/CharacterRoster.buzzmod") as mod:
@@ -47,6 +48,23 @@ jobs:
           python3 sdk/buzzmod.py validate examples/api5-questions
       - if: github.event_name == 'push' && github.ref_type == 'tag'
         run: python3 build.py "$GITHUB_REF_NAME"
+      - name: Check host profile registry (BuzzSetup v0.3.32-1)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v6
+        with:
+          repository: mario910/buzz-quizworld-recomp
+          ref: 63a8ce621ade9aaadb155f33dba05d692f5ee56e
+          path: host
+          persist-credentials: false
+          sparse-checkout: launcher
+      - name: Install the built catalog with the supported Studio release
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output studio.tar.gz \
+            https://github.com/mario910/buzz-quizworld-recomp/releases/download/v0.3.32-1/BuzzPrepare-linux-x86_64.tar.gz
+          echo '9666120d464322e396c56aab02d826c4b465ecbc9e5b287a1059a51186a72296  studio.tar.gz' | sha256sum --check
+          tar -xzf studio.tar.gz
+          cd "$GITHUB_WORKSPACE"
+          python3 sdk/check_release.py --host host --studio "$RUNNER_TEMP/BuzzPrepare/bin/BuzzQuestionStudio"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: buzz-mods
