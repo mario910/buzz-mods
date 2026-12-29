@@ -187,7 +187,11 @@ def build(root,output):
 def invoke(args,rt,cmd,*extra):
     result=subprocess.run([args.studio,'--mods',cmd,'--runtime',str(rt),*extra],
                           capture_output=True, timeout=180)
-    response=json.loads(result.stdout)
+    try:
+        response=json.loads(result.stdout)
+    except (ValueError, UnicodeError) as exc:
+        detail=result.stderr.decode('utf-8',errors='replace')[-1000:]
+        raise ValueError(f'Studio {cmd} exited with {result.returncode} without JSON. {detail}') from exc
     check(result.returncode==0 and response.get('ok'),response.get('error',cmd))
     return response
 
