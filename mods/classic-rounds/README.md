@@ -104,6 +104,17 @@ To replace audio, encode your own permitted recording with that layout. Keep the
 
 Exact locale wins over the base language. Older launchers without a locale can match a unique title. A reaction can be suppressed during another line or within its 24-second per-cue cooldown. Check the `voice` switch, restart after changing it and check whether an intro movie already supplies audio.
 
+## Question history
+
+Studio assigns a string field named `history` to a card. It matches the
+native speech ID, including on alternate routes such as generated Tune Warp
+cards. Keep it as a decimal string to preserve all ten digits. The recomp
+tracks play counts for the current local game across Lua environments.
+`loadDeck` shuffles the least played eligible cards, and `takeCard` records
+the actual selection. A native cache placeholder is never a player choice.
+Older packs and hosts without shared history still use the local shuffle.
+Rebuild the EDAT in matching Question Studio to enable shared history.
+
 ## Music rounds in 1.4.0
 
 [Music gameplay](scripts/rounds/music.lua) uses the four-button answer cards and
