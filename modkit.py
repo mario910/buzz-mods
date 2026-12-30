@@ -80,7 +80,7 @@ def inspect_classic(src):
     presentation = manifest["presentation"]
     discs = presentation["discs"]
     slots = discs + presentation["reactions"]
-    require(set(discs) == set(manifest["provides"]) and len(discs) == 9, "disc list mismatch")
+    require(discs and len(discs) == len(set(discs)) and sorted(discs) == sorted(manifest["provides"]), "disc list mismatch")
     require((src / "discs.bc1").stat().st_size == 131072 * len(discs), "invalid disc atlas size")
     for i, slot in enumerate(slots, 1):
         offset = f"  BC1 offset {(i-1)*131072}" if i <= len(discs) else ""
@@ -120,9 +120,13 @@ def inspect_classic(src):
         mode, offset, length = int(mode), int(offset), int(length)
         require(1 <= mode <= len(slots) and (lang, mode) not in seen, f"bad cue {lang}/{mode}")
         require(offset == end and 0 < length <= 72000, f"bad span at {lang}/{mode}")
+        require(mode > len(discs) or title.strip(), f"missing title {lang}/{mode}")
         seen.add((lang, mode))
         end += length
     require(len(seen) <= 4096 and 0 < end == audio.stat().st_size <= 67108864, "voice size mismatch")
+    languages = set(manifest["translations"]) | {"en-AU", "en-IE", "en-US"}
+    require(seen == {(lang, mode) for lang in languages for mode in range(1, len(slots) + 1)},
+            "incomplete voice bank")
     print(f"{len(seen)} clips, {len(set(lang for lang, _ in seen))} locales, {end/12000:.2f} seconds")
     print("Voice SHA-256", hashlib.sha256(audio.read_bytes()).hexdigest())
 
