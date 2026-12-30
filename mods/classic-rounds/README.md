@@ -69,6 +69,17 @@ Reaction ID is `13 + one-based position in presentation.reactions`. The caller s
 | 19 | rival | 27 | solved |
 | 20 | where | 28 | last |
 | 21 | next | 29 | order |
+| 30 | right | 33 | everyone |
+| 31 | correct | 34 | noPoints |
+| 32 | points | | |
+
+In the four music rounds and Globetrotter, the host cycles through four
+positive reactions and two each for unanimous correct answers and misses.
+Every third consecutive result of the same kind gets a silent beat.
+The starting position depends on the round, so selecting a line leaves the
+question shuffle untouched. Other rounds keep outcome-specific cues.
+For example, a perfect sequence by one player in Top Rank does not mean
+everyone got it right.
 
 ## Voice index and raw audio
 
@@ -87,7 +98,7 @@ cs	2	43200	37440	Pravda, nebo lež
 | 4 | Encoded byte length from 1 through 72,000. |
 | 5 | Title for older launchers. Reactions can have an empty title. Preserve the final tab even then. |
 
-The current index has 338 intros and 416 reactions, totaling 754 entries for 26 locales. The bank contains 24,057,139 bytes. The mixer reads raw mono 24 kHz IMA ADPCM, **high nibble first**, two samples per byte. Reset predictor and step index to zero for each clip. Duration in seconds is `bytes / 12000`, so the first entry lasts 3.6 seconds. A WAV file containing block-based IMA ADPCM is incompatible.
+The current index has 338 intros and 546 reactions, totaling 884 entries for 26 locales. The bank contains 26,503,253 bytes. The mixer reads raw mono 24 kHz IMA ADPCM, **high nibble first**, two samples per byte. Reset predictor and step index to zero for each clip. Duration in seconds is `bytes / 12000`, so the first entry lasts 3.6 seconds. A WAV file containing block-based IMA ADPCM is incompatible.
 
 To replace audio, encode your own permitted recording with that layout. Keep the existing locale, slot and title. Append each encoded clip to a fresh bank in TSV order, writing the current output length as its offset and the clip size as its length. Replace the pair together. Any gap, overlap, truncated entry or leftover audio invalidates the bank. Limits are 4,096 rows and 64 MiB. Keep each locale/slot pair unique. To omit speech entirely, remove **both** files from a staging copy.
 
